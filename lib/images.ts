@@ -140,9 +140,18 @@ export const IMAGES = {
 export const HERO_DRONE_DEV_FALLBACK =
   'https://videos.pexels.com/video-files/3571264/3571264-sd_640_360_30fps.mp4';
 
+/**
+ * Videos live in /public/videos by default. To serve them from Cloudflare R2 (or any CDN),
+ * upload the same file names and set NEXT_PUBLIC_VIDEO_BASE_URL, e.g. https://media.example.com/videos
+ */
+const VIDEO_BASE = (process.env.NEXT_PUBLIC_VIDEO_BASE_URL?.trim() || '/videos').replace(/\/$/, '');
+
 export const VIDEOS = {
-  /** Local campus drone footage; override with NEXT_PUBLIC_HERO_VIDEO_URL for CDN in production */
-  heroDrone:
-    process.env.NEXT_PUBLIC_HERO_VIDEO_URL?.trim() || '/videos/campus-drone.mp4',
+  /** Hero drone footage: 720p for phones, 1080p for larger screens (encoded from the 4K master) */
+  heroDrone720: `${VIDEO_BASE}/campus-drone-720.mp4`,
+  heroDrone1080: `${VIDEO_BASE}/campus-drone-1080.mp4`,
+  heroDronePoster: `${VIDEO_BASE}/campus-drone-poster.jpg`,
+  /** Short loop for the "Campus Life" tile in the stats section */
+  campusLife: `${VIDEO_BASE}/hero-drone.mp4`,
   heroDroneDevFallback: HERO_DRONE_DEV_FALLBACK,
 } as const;

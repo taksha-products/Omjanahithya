@@ -24,15 +24,18 @@ export default function HomePage() {
     <>
       <HeroSection />
       <AboutSection />
-      <ProgramsSection />
-      <WhyChooseUs />
-      <FacultySection />
-      <ResultsSection />
-      <TestimonialsCarousel />
-      <GalleryPreview />
-      <NewsEvents />
-      <AdmissionCTA />
-      <ContactStrip />
+      {/* Everything after About also sits above the sticky hero, on a solid background */}
+      <div className="relative z-10 bg-white">
+        <ProgramsSection />
+        <WhyChooseUs />
+        <FacultySection />
+        <ResultsSection />
+        <TestimonialsCarousel />
+        <GalleryPreview />
+        <NewsEvents />
+        <AdmissionCTA />
+        <ContactStrip />
+      </div>
     </>
   );
 }

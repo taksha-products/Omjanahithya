@@ -272,3 +272,11 @@
   background: radial-gradient(circle at 20% 50%, #12224A 0%, transparent 50%),
     radial-gradient(circle at 80% 20%, #FF5C00 0%, transparent 40%);
 }
+
+/* The results timeline hides the sticky navbar while it fills the screen */
+header.sticky {
+  transition: transform 0.35s ease;
+}
+html[data-nav-hidden] header.sticky {
+  transform: translateY(-100%);
+}

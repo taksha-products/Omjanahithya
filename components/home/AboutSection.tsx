@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import {
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion';
+import { useHydratedReducedMotion } from '@/lib/useHydratedReducedMotion';
 import { ArrowRight } from 'lucide-react';
 import { SCHOOL } from '@/lib/constants';
 
@@ -34,13 +34,20 @@ const HEADLINE: Word[] = [
   { text: 'Bantwal.', style: 'underline' },
 ];
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
+// Heading, text and photo lift in one after another as the section slides up
+const enter = {
+  hidden: { opacity: 0, y: 40 },
   visible: (d = 0) => ({
     opacity: 1,
     y: 0,
     transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: d },
   }),
+};
+const enterViewport = { once: true, amount: 0.3 };
+// Reduced motion: same end state, no movement
+const enterInstant = {
+  hidden: { opacity: 1, y: 0 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0 } },
 };
 
 function PaintedWord({
@@ -62,7 +69,7 @@ function PaintedWord({
       style={{ opacity: reduceMotion ? 1 : opacity }}
       className={`relative inline-block ${
         word.style === 'serif'
-          ? 'pr-1 font-accent-serif text-[1.12em] font-normal italic tracking-normal text-accent-deep'
+          ? 'text-accent'
           : ''
       }`}
     >
@@ -100,7 +107,7 @@ function Star({ className = '' }: { className?: string }) {
 }
 
 export default function AboutSection() {
-  const reduceMotion = useReducedMotion() ?? false;
+  const reduceMotion = useHydratedReducedMotion();
 
   const headlineRef = useRef<HTMLHeadingElement>(null);
   const { scrollYProgress: headlineProgress } = useScroll({
@@ -129,18 +136,25 @@ export default function AboutSection() {
   return (
     <section
       id="about"
-      className="relative overflow-hidden bg-white pb-16 pt-10 lg:pb-20 lg:pt-14"
+      className="relative z-10 overflow-hidden rounded-t-3xl bg-white pb-16 pt-10 shadow-[0_-20px_60px_rgba(15,27,53,0.25)] md:rounded-t-[3rem] lg:pb-20 lg:pt-14"
       aria-label="About Om Janahithaya English Medium School Bantwal"
     >
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
-          <div className="lg:col-span-6">
-            <p className="mb-5 text-[13px] font-semibold uppercase tracking-[0.14em] text-accent-deep">
+          <motion.div
+            variants={reduceMotion ? enterInstant : enter}
+            custom={0}
+            initial="hidden"
+            whileInView="visible"
+            viewport={enterViewport}
+            className="lg:col-span-6"
+          >
+            <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-accent-deep">
               About the school
             </p>
             <h2
               ref={headlineRef}
-              className="font-heading text-[2.5rem] font-bold leading-[1.12] tracking-[-0.03em] text-primary sm:text-6xl lg:text-[4.25rem]"
+              className="font-heading text-4xl font-black leading-tight tracking-tight text-primary lg:text-5xl"
             >
               {HEADLINE.map((word, i) => {
                 const step = 1 / HEADLINE.length;
@@ -157,17 +171,17 @@ export default function AboutSection() {
                 );
               })}
             </h2>
-          </div>
+          </motion.div>
 
           <motion.div
-            variants={fadeUp}
+            variants={reduceMotion ? enterInstant : enter}
             custom={0.1}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={enterViewport}
             className="lg:col-span-5 lg:col-start-8 lg:pt-12"
           >
-            <p className="text-lg leading-relaxed text-slate-800 lg:text-xl lg:leading-relaxed">
+            <p className="text-base leading-relaxed text-slate-600 lg:text-lg">
               Since {SCHOOL.established}, {SCHOOL.aboutParagraph1}
             </p>
             <p className="mt-5 text-base leading-relaxed text-slate-600">
@@ -176,7 +190,7 @@ export default function AboutSection() {
 
             <Link
               href="/about"
-              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-primary py-1.5 pl-6 pr-1.5 text-sm font-semibold text-white transition-colors hover:bg-primary-light"
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-primary py-1.5 pl-6 pr-1.5 text-sm font-bold text-white transition-colors hover:bg-primary-light"
             >
               Explore our story
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-accent transition-transform duration-300 group-hover:-rotate-45">
@@ -187,7 +201,15 @@ export default function AboutSection() {
         </div>
       </div>
 
-      <div ref={photoRef} className="relative mt-14 lg:mt-20">
+      <motion.div
+        ref={photoRef}
+        variants={reduceMotion ? enterInstant : enter}
+        custom={0.2}
+        initial="hidden"
+        whileInView="visible"
+        viewport={enterViewport}
+        className="relative mt-14 lg:mt-20"
+      >
         <motion.div
           style={{ clipPath: reduceMotion ? 'none' : clipPath }}
           className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 sm:aspect-[2/1] lg:aspect-auto lg:h-[min(42.857vw,680px)]"
@@ -197,7 +219,7 @@ export default function AboutSection() {
             style={{ scale: reduceMotion ? 1.15 : imageScale }}
           >
             <Image
-              src="/images/campus-main-block.jpg"
+              src="/images/school-front.jpg"
               alt="Main block and courtyard of Om Janahithaya English Medium School, Arala, Bantwal"
               fill
               className="object-cover object-[50%_40%]"
@@ -229,7 +251,7 @@ export default function AboutSection() {
         <p className="mx-auto mt-3 max-w-7xl px-5 text-sm text-slate-500 lg:px-8">
           The main block and courtyard during the monsoon, Arala, Bantwal.
         </p>
-      </div>
+      </motion.div>
 
       <dl className="sr-only">
         {FACTS.map((fact) => (
@@ -253,8 +275,8 @@ export default function AboutSection() {
                   <span
                     className={`whitespace-nowrap px-6 lg:px-10 ${
                       i % 2
-                        ? 'font-accent-serif text-[2.1rem] italic text-accent-deep lg:text-[4.25rem]'
-                        : 'font-heading text-3xl font-bold tracking-[-0.02em] text-primary lg:text-6xl'
+                        ? 'font-heading text-3xl font-black tracking-tight text-accent lg:text-6xl'
+                        : 'font-heading text-3xl font-black tracking-tight text-primary lg:text-6xl'
                     }`}
                   >
                     {fact.ticker}
@@ -269,7 +291,7 @@ export default function AboutSection() {
 
       <ul
         aria-hidden="true"
-        className="mx-auto mt-12 hidden max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 px-5 py-5 font-heading text-xl font-bold text-primary motion-reduce:flex lg:px-8"
+        className="mx-auto mt-12 hidden max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 px-5 py-5 font-heading text-xl font-black tracking-tight text-primary motion-reduce:flex lg:px-8"
       >
         {FACTS.map((fact) => (
           <li key={fact.label} className="flex items-center gap-5">
