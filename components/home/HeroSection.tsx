@@ -36,7 +36,6 @@ export default function HeroSection() {
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
   }, []);
-
   // The hero is sticky, so its own offset moves while stuck. Measure from a
   // non-sticky marker placed just before it: 0 = hero at rest, 1 = fully covered.
   const { scrollY } = useScroll();

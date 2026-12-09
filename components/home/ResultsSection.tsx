@@ -777,10 +777,6 @@ export function ResultsSection() {
             <div aria-hidden="true" className={`absolute inset-x-0 top-1/2 ${LINE}`} />
             {items}
           </motion.div>
-
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-white/[0.06]">
-            <motion.div style={{ scaleX: progress }} className="h-full origin-left bg-accent" />
-          </div>
         </div>
       </section>
     )

@@ -37,20 +37,6 @@
   textarea:focus-visible {
     @apply outline-none ring-2 ring-accent ring-offset-2;
   }
-
-  /* Premium scrollbar */
-  ::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: #080E1A;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: #1A3FD4;
-    border-radius: 3px;
-  }
 }
 
 @layer components {

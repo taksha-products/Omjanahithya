@@ -2,231 +2,332 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRef, useState } from 'react';
-import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
-import { GALLERY_PREVIEW_IMAGES } from '@/lib/constants';
-import { VIDEOS } from '@/lib/images';
-import SectionLabel from '@/components/shared/SectionLabel';
-import LazyVideo from '@/components/shared/LazyVideo';
+import { useEffect, useRef, useState } from 'react';
+import {
+  animate,
+  motion,
+  useAnimationFrame,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { GALLERY_PHOTOS } from '@/lib/galleryPhotos';
 import Lightbox, { type LightboxImage } from '@/components/shared/Lightbox';
 import { useHydratedReducedMotion } from '@/lib/useHydratedReducedMotion';
 
-// Photos for the floating cards; the category doubles as the hover caption
-const PHOTOS: LightboxImage[] = GALLERY_PREVIEW_IMAGES.slice(0, 6).map((image) => ({
-  src: image.src,
-  alt: image.alt,
-  caption: image.category,
-}));
+// Image list lives in lib/galleryPhotos.ts
+const PHOTOS: LightboxImage[] = GALLERY_PHOTOS.map(({ image, alt, caption }) => ({ src: image, alt, caption }));
 
-// Scattered placement for the six side cards (desktop). `y` is each card's own parallax
-// range in px, so neighbouring cards drift past each other at different speeds.
-const CARDS: {
-  photo: number;
-  side: 'left' | 'right';
-  rotate: number;
-  className: string;
-  aspect: string;
-  y: [number, number];
-}[] = [
-  // Ranges are chosen so a card never drifts more than its top gap into the card above
-  { photo: 0, side: 'left', rotate: -3, className: 'w-[92%]', aspect: 'aspect-[4/5]', y: [40, -80] },
-  { photo: 1, side: 'left', rotate: 2, className: 'ml-auto mt-14 w-[78%]', aspect: 'aspect-square', y: [100, -40] },
-  { photo: 2, side: 'left', rotate: -1.5, className: 'mt-14 w-[86%]', aspect: 'aspect-[4/3]', y: [60, -100] },
-  { photo: 3, side: 'right', rotate: 2.5, className: 'ml-auto mt-16 w-[84%]', aspect: 'aspect-[4/3]', y: [80, -40] },
-  { photo: 4, side: 'right', rotate: -2, className: 'mt-14 w-[92%]', aspect: 'aspect-[4/5]', y: [120, -80] },
-  { photo: 5, side: 'right', rotate: 3, className: 'ml-auto mt-14 w-[76%]', aspect: 'aspect-square', y: [60, -100] },
-];
+const COUNT = PHOTOS.length;
+// The ring always has 12 positions, 30° apart, whatever the number of photos: this fixes the
+// curve. Photos cycle through the positions; a position swaps its photo only while it is hidden
+// behind the viewer, so a photo never shows twice on screen.
+const SLOTS = 12;
+const STEP = 360 / SLOTS;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+/** Photo shown by a ring position at a given rotation: counts positions round the ring from the front. */
+const photoAt = (rot: number, slot: number) => mod(slot + SLOTS * Math.round((rot / STEP - slot) / SLOTS), COUNT);
+const EASE = [0.22, 1, 0.36, 1] as const;
+// Card proportions: height = width × CARD_RATIO
+const CARD_RATIO = 1.3;
+// Continuous drift: one photo passes the centre every 2 s
+const DRIFT_MS_PER_PHOTO = 2000;
+// Arrow / keyboard steps take 0.8 s
+const STEP_S = 0.8;
 
-const MARQUEE_TOP = ['Learn', 'Play', 'Grow', 'Annual Day', 'Sports Meet', 'Science Fair', 'Cultural Fest', 'Field Trips'];
-const MARQUEE_BOTTOM = ['Classrooms', 'Labs', 'Library', 'Celebrations', 'Friendships', 'Discovery', 'Arala Campus'];
+/** Signed angle of a card from the front of the ring, in [-180, 180). Card i+1 sits to the right. */
+const angleOf = (rot: number, i: number) => ((((rot - i * STEP) % 360) + 540) % 360) - 180;
 
-function PhotoCard({
-  index,
-  card,
-  progress,
-  reduceMotion,
+function RingCard({
+  slot: index,
+  rotation,
+  radius,
+  width,
+  focusable,
   onOpen,
+  onHover,
 }: {
-  index: number;
-  card: (typeof CARDS)[number];
-  progress: MotionValue<number>;
-  reduceMotion: boolean;
-  onOpen: (photo: number) => void;
+  slot: number;
+  rotation: MotionValue<number>;
+  radius: number;
+  width: number;
+  focusable: boolean;
+  onOpen: (i: number) => void;
+  /** Cursor entered (true) or left (false) this photo */
+  onHover: (over: boolean) => void;
 }) {
-  const y = useTransform(progress, [0, 1], card.y);
-  const photo = PHOTOS[card.photo];
+  const [photoIndex, setPhotoIndex] = useState(() => photoAt(rotation.get(), index));
+  useMotionValueEvent(rotation, 'change', (r) => {
+    const p = photoAt(r, index);
+    setPhotoIndex((cur) => (cur === p ? cur : p));
+  });
+  const photo = PHOTOS[photoIndex];
+  // Cards past the sides are hidden: they would sit behind the viewer
+  const visibility = useTransform(rotation, (r) => (Math.abs(angleOf(r, index)) > 95 ? 'hidden' : 'visible'));
+  // How centred this card is: 1 at the front, 0 one step or more away
+  const focus = useTransform(rotation, (r) => Math.max(0, 1 - Math.abs(angleOf(r, index)) / STEP));
+  const shadow = useTransform(
+    focus,
+    (f) => `0 ${12 + 10 * f}px ${28 + 16 * f}px -14px rgba(15, 27, 53, ${(0.2 + 0.18 * f).toFixed(3)})`,
+  );
+  // Side cards are only dimmed (no tint, no saturation change); the centre card has no filter at
+  // all, so its photo shows in true colour
+  const filter = useTransform(focus, (f) => (f > 0.995 ? 'none' : `brightness(${(0.85 + 0.15 * f).toFixed(3)})`));
+  const height = Math.round(width * CARD_RATIO);
 
   return (
-    <motion.div style={reduceMotion ? undefined : { y }} className={card.className}>
-      <motion.button
-        type="button"
-        onClick={() => onOpen(card.photo)}
-        aria-label={`Open photo: ${photo.alt}`}
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.9, rotate: card.rotate }}
-        whileInView={{ opacity: 1, scale: 1, rotate: card.rotate }}
-        whileHover={reduceMotion ? undefined : { scale: 1.05, rotate: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: (index % 3) * 0.1 }}
-        style={{ rotate: card.rotate }}
-        className={`group relative block w-full ${card.aspect} rounded-2xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4`}
+    <motion.div
+      style={{
+        visibility,
+        width,
+        height,
+        marginLeft: -width / 2,
+        marginTop: -height / 2,
+        transform: `rotateY(${-index * STEP}deg) translateZ(${-radius}px)`,
+        transformStyle: 'preserve-3d',
+      }}
+      className="absolute left-1/2 top-1/2"
+    >
+      <motion.div
+        style={{ boxShadow: shadow }}
+        className="h-full w-full rounded-2xl [backface-visibility:hidden]"
       >
-        {/* Shadows as separate layers so hover only animates opacity */}
-        <span aria-hidden="true" className="absolute inset-0 rounded-2xl shadow-lg shadow-primary/10" />
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-2xl opacity-0 shadow-2xl shadow-primary/30 transition-opacity duration-300 group-hover:opacity-100"
-        />
-        <span className="absolute inset-0 overflow-hidden rounded-2xl bg-slate-100">
-          <Image src={photo.src} alt={photo.alt} fill sizes="(min-width: 1280px) 260px, 20vw" className="object-cover" />
-          <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/80 to-transparent px-4 pb-3 pt-8 text-sm font-semibold text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-            {photo.caption}
-          </span>
-        </span>
-      </motion.button>
+        <motion.button
+          type="button"
+          tabIndex={focusable ? 0 : -1}
+          onClick={() => onOpen(photoIndex)}
+          onMouseEnter={() => onHover(true)}
+          onMouseLeave={() => onHover(false)}
+          aria-label={`Open photo: ${photo.alt}`}
+          style={{ filter }}
+          className="group pointer-events-auto relative block h-full w-full overflow-hidden rounded-2xl bg-slate-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent"
+        >
+          <Image
+            src={photo.src}
+            alt=""
+            fill
+            draggable={false}
+            sizes="320px"
+            className="pointer-events-none select-none object-cover object-center transition-transform duration-700 group-hover:scale-105"
+          />
+        </motion.button>
+      </motion.div>
     </motion.div>
-  );
-}
-
-function CentreMedia({ className = '' }: { className?: string }) {
-  return (
-    <div className={`relative aspect-video overflow-hidden rounded-3xl bg-primary shadow-2xl shadow-primary/20 ${className}`}>
-      <LazyVideo
-        src={VIDEOS.heroDrone720}
-        poster={VIDEOS.heroDronePoster}
-        className="absolute inset-0 h-full w-full object-cover"
-        aria-label="Aerial drone footage of the Om Janahithaya campus in Arala, Bantwal"
-      />
-    </div>
-  );
-}
-
-function MarqueeLine({ words, reverse = false, className }: { words: string[]; reverse?: boolean; className: string }) {
-  return (
-    <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused] motion-reduce:animate-none" style={reverse ? { animationDirection: 'reverse' } : undefined}>
-      {[0, 1].map((copy) => (
-        <ul key={copy} className={`flex shrink-0 items-center ${className}`}>
-          {words.map((word) => (
-            <li key={word} className="flex items-center whitespace-nowrap">
-              <span className="px-5 lg:px-7">{word}</span>
-              <span className="text-accent">✦</span>
-            </li>
-          ))}
-        </ul>
-      ))}
-    </div>
   );
 }
 
 export default function GalleryPreview() {
   const reduceMotion = useHydratedReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(stageRef, { amount: 0.2 });
   const [open, setOpen] = useState<number | null>(null);
+  const [stageWidth, setStageWidth] = useState(1200);
+  const [front, setFront] = useState(0);
+  const [frontSlot, setFrontSlot] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ['start end', 'end start'] });
-  const centreScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.85, 1, 1.08]);
-  // Side columns open outwards around the growing centre card
-  const leftX = useTransform(scrollYProgress, [0, 1], [0, -40]);
-  const rightX = useTransform(scrollYProgress, [0, 1], [0, 40]);
+  // Ring rotation in degrees (front card = rotation / STEP); starts a quarter turn away and
+  // swings in on first view
+  const rotation = useMotionValue(-90);
+  const introDone = useRef(false);
+  const drag = useRef<{ x: number; start: number; moved: boolean } | null>(null);
+  const dragEnded = useRef(false);
 
-  const column = (side: 'left' | 'right') => (
-    <motion.div
-      style={reduceMotion ? undefined : { x: side === 'left' ? leftX : rightX }}
-      className="flex flex-col"
-    >
-      {CARDS.map((card, i) =>
-        card.side === side ? (
-          <PhotoCard
-            key={card.photo}
-            index={i}
-            card={card}
-            progress={scrollYProgress}
-            reduceMotion={reduceMotion}
-            onOpen={setOpen}
-          />
-        ) : null
-      )}
-    </motion.div>
-  );
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const ro = new ResizeObserver(() => setStageWidth(stage.offsetWidth));
+    ro.observe(stage);
+    setStageWidth(stage.offsetWidth);
+    return () => ro.disconnect();
+  }, []);
+
+  // Card size follows the stage; the ring radius keeps a small gap between neighbours
+  const cardWidth = Math.round(Math.min(Math.max(stageWidth * 0.19, 160), 290));
+  const radius = Math.round((cardWidth * 1.14) / (2 * Math.sin((STEP / 2) * (Math.PI / 180))));
+  // Camera distance: lower = deeper curve (was 2.4; 2.1 deepens it slightly)
+  const perspective = radius * 2.1;
+
+  useEffect(() => {
+    if (!inView || introDone.current) return;
+    introDone.current = true;
+    if (reduceMotion) rotation.set(0);
+    else animate(rotation, 0, { duration: 1.8, ease: EASE });
+  }, [inView, reduceMotion, rotation]);
+
+  useMotionValueEvent(rotation, 'change', (r) => {
+    const i = mod(Math.round(r / STEP), COUNT);
+    setFront((f) => (f === i ? f : i));
+    const s = mod(Math.round(r / STEP), SLOTS);
+    setFrontSlot((f) => (f === s ? f : s));
+  });
+
+  // Settling after a drag keeps the spring; arrow / keyboard / autoplay steps use a fixed timing
+  const snapTo = (target: number) =>
+    animate(rotation, target, reduceMotion ? { duration: 0 } : { type: 'spring', stiffness: 120, damping: 22 });
+  const go = (dir: 1 | -1) =>
+    animate(
+      rotation,
+      (Math.round(rotation.get() / STEP) + dir) * STEP,
+      reduceMotion ? { duration: 0 } : { duration: STEP_S, ease: EASE },
+    );
+
+  // Keeps drifting while on screen; stops while the cursor is over a photo (or it has keyboard focus),
+  // while dragging, while an arrow step or snap is running, in the lightbox and for reduced motion
+  useAnimationFrame((_, delta) => {
+    if (!introDone.current || reduceMotion || paused || !inView || open !== null) return;
+    if (drag.current || rotation.isAnimating()) return;
+    rotation.set(rotation.get() + (delta * STEP) / DRIFT_MS_PER_PHOTO);
+  });
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    rotation.stop();
+    dragEnded.current = false;
+    drag.current = { x: e.clientX, start: rotation.get(), moved: false };
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x;
+    if (Math.abs(dx) > 6 && !d.moved) {
+      d.moved = true;
+      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    }
+    // Dragging left brings the card on the right to the front
+    if (d.moved) rotation.set(d.start - (dx / cardWidth) * STEP * 0.9);
+  };
+  const onPointerUp = () => {
+    const d = drag.current;
+    drag.current = null;
+    if (d?.moved) {
+      dragEnded.current = true;
+      snapTo(Math.round(rotation.get() / STEP) * STEP);
+    }
+  };
+  // A drag must not also count as a click on the card under the pointer
+  const onClickCapture = (e: React.MouseEvent) => {
+    if (dragEnded.current) {
+      e.stopPropagation();
+      e.preventDefault();
+      dragEnded.current = false;
+    }
+  };
+
+  const near = (i: number) => {
+    const d = Math.abs(mod(i - frontSlot + SLOTS / 2, SLOTS) - SLOTS / 2);
+    return d <= 1;
+  };
 
   return (
     <>
       <section
-        ref={sectionRef}
         aria-labelledby="gallery-heading"
-        className="relative overflow-clip bg-white py-16 md:py-24"
+        className="relative overflow-hidden bg-white py-16 lg:py-20"
       >
-        <div className="container-custom">
+        <div className="relative mx-auto max-w-7xl px-5 lg:px-8">
           <motion.div
-            className="mb-12 text-center md:mb-16"
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.5 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, ease: EASE }}
+            className="text-center"
           >
-            <SectionLabel>Our Gallery</SectionLabel>
-            <h2 id="gallery-heading" className="mt-4">
-              Life at <span className="text-accent">Om Janahithaya</span>
+            <span className="mb-4 inline-block rounded-full border border-accent/30 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-accent-deep">
+              Life at Om Janahithaya
+            </span>
+            <h2
+              id="gallery-heading"
+              className="font-heading text-4xl font-black leading-[1.08] tracking-tight text-primary lg:text-5xl"
+            >
+              Moments That <span className="text-accent">Shape Us</span>
             </h2>
-            <p className="body-lg mx-auto mt-4 max-w-2xl">
-              Glimpses of campus life, classrooms, and celebrations
-            </p>
           </motion.div>
+        </div>
 
-          {/* Desktop: scattered photo columns around a growing centre card */}
-          <div className="hidden grid-cols-[minmax(0,1fr)_minmax(0,2.75fr)_minmax(0,1fr)] items-center gap-8 md:grid lg:gap-12">
-            {column('left')}
-            <div className="flex flex-col items-center">
-              <motion.div style={reduceMotion ? undefined : { scale: centreScale }} className="relative z-10 w-full">
-                <CentreMedia />
-              </motion.div>
-              <Link href="/gallery" className="btn-primary mt-12">
-                View Full Gallery
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-            {column('right')}
+        {/* The ring: viewer sits inside a cylinder of photos, so side cards curve towards you */}
+        <div
+          ref={stageRef}
+          role="group"
+          aria-roledescription="carousel"
+          aria-label="School photo gallery"
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onClickCapture={onClickCapture}
+          onFocus={() => setPaused(true)}
+          onBlur={() => setPaused(false)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowLeft') go(-1);
+            if (e.key === 'ArrowRight') go(1);
+          }}
+          // Just tall enough for the scaled centre card plus 32px above and below, so with the 16px
+          // margins the heading and the controls sit 48px from the cards. Not clipped: the large
+          // outer cards keep their full 3D tilt and extend past it at the screen edges.
+          style={{ height: Math.round(cardWidth * CARD_RATIO * 1.08) + 64, perspective }}
+          className="relative z-10 mt-4 w-full cursor-grab touch-pan-y select-none active:cursor-grabbing"
+        >
+          <motion.div
+            style={{ z: radius, rotateY: rotation, transformStyle: 'preserve-3d' }}
+            // The ring's own plane sits in front of the cards in 3D, so it must let the pointer through
+            // to them (hover pause and click-to-open); drags still reach the stage around it
+            className="pointer-events-none absolute inset-0"
+          >
+            {Array.from({ length: SLOTS }, (_, i) => (
+              <RingCard
+                key={i}
+                slot={i}
+                rotation={rotation}
+                radius={radius}
+                width={cardWidth}
+                focusable={near(i)}
+                onOpen={setOpen}
+                onHover={setPaused}
+              />
+            ))}
+          </motion.div>
+        </div>
+
+        {/* Kept inside the space between the outer edge cards, so they never sit behind it */}
+        <div className="relative z-20 mx-auto mt-4 flex max-w-7xl flex-col items-center gap-6 px-5 md:max-w-[min(56rem,74vw)] md:flex-row md:justify-between md:px-0">
+          <p aria-live="polite" className="flex items-baseline gap-3 text-primary">
+            <span className="font-heading text-sm font-bold tabular-nums text-accent-deep">
+              {String(front + 1).padStart(2, '0')} / {String(COUNT).padStart(2, '0')}
+            </span>
+            <span className="font-heading text-xl font-bold">{PHOTOS[front].caption}</span>
+          </p>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label="Previous photo"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-primary/15 text-primary transition-colors hover:border-accent hover:bg-accent hover:text-white"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label="Next photo"
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-primary/15 text-primary transition-colors hover:border-accent hover:bg-accent hover:text-white"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
 
-          {/* Mobile: video on top, then a two-column masonry of photos */}
-          <div className="md:hidden">
-            <CentreMedia />
-            <div className="mt-4 columns-2 gap-3">
-              {CARDS.map((card) => {
-                const photo = PHOTOS[card.photo];
-                return (
-                  <button
-                    key={card.photo}
-                    type="button"
-                    onClick={() => setOpen(card.photo)}
-                    aria-label={`Open photo: ${photo.alt}`}
-                    className={`relative mb-3 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-slate-100 ${card.aspect} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
-                  >
-                    <Image src={photo.src} alt={photo.alt} fill sizes="50vw" className="object-cover" />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-primary/80 to-transparent px-3 pb-2 pt-6 text-left text-xs font-semibold text-white">
-                      {photo.caption}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mt-6 text-center">
-              <Link href="/gallery" className="btn-primary">
-                View Full Gallery
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
+          <Link
+            href="/gallery"
+            className="btn-primary"
+          >
+            View Full Gallery
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
         </div>
       </section>
-
-      {/* Marquee band: pure CSS loop, content duplicated so it never gaps; pauses on hover */}
-      <div aria-hidden="true" className="group overflow-hidden bg-primary py-6 lg:py-8">
-        <MarqueeLine words={MARQUEE_TOP} className="font-heading text-2xl font-black uppercase tracking-tight text-white lg:text-4xl" />
-        <div className="mt-3 lg:mt-4">
-          <MarqueeLine words={MARQUEE_BOTTOM} reverse className="font-heading text-base font-bold uppercase tracking-[0.2em] text-white/50 lg:text-lg" />
-        </div>
-      </div>
 
       <Lightbox images={PHOTOS} index={open} onClose={() => setOpen(null)} onIndexChange={setOpen} />
     </>

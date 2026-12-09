@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   motion,
   useScroll,
@@ -13,25 +13,16 @@ import { useHydratedReducedMotion } from '@/lib/useHydratedReducedMotion';
 import { ArrowRight } from 'lucide-react';
 import { SCHOOL } from '@/lib/constants';
 
-const FACTS = [
-  // TODO: needs confirming with the school
-  { label: 'Established', value: SCHOOL.established, ticker: `Est. ${SCHOOL.established}` },
-  { label: 'Curriculum', value: SCHOOL.board, ticker: SCHOOL.board },
-  { label: 'Classes', value: 'Nursery to Class 10', ticker: 'Nursery → Class 10' },
-  { label: 'Medium of instruction', value: 'English', ticker: 'English medium' },
-  // TODO: needs confirming with the school
-  { label: 'SSLC results', value: `${SCHOOL.passPct} pass rate`, ticker: `${SCHOOL.passPct} SSLC pass rate` },
-];
+type Word = { text: string; style?: 'serif' | 'underline'; suffix?: string; breakAfter?: boolean };
 
-type Word = { text: string; style?: 'serif' | 'underline' };
-
+// `suffix` sits outside the underline so it ends at the last letter; `breakAfter` ends a line
 const HEADLINE: Word[] = [
   { text: 'A' },
   { text: 'legacy' },
-  { text: 'of' },
+  { text: 'of', breakAfter: true },
   { text: 'excellence', style: 'serif' },
-  { text: 'in' },
-  { text: 'Bantwal.', style: 'underline' },
+  { text: 'in', breakAfter: true },
+  { text: 'Bantwal', style: 'underline', suffix: '.' },
 ];
 
 // Heading, text and photo lift in one after another as the section slides up
@@ -73,24 +64,29 @@ function PaintedWord({
           : ''
       }`}
     >
-      {word.text}
-      {word.style === 'underline' && (
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 200 12"
-          preserveAspectRatio="none"
-          className="absolute -bottom-1.5 left-0 h-3 w-[92%] text-accent lg:-bottom-2"
-        >
-          <motion.path
-            d="M3 9 C 45 3, 110 2, 197 6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="4"
-            strokeLinecap="round"
-            style={{ pathLength: reduceMotion ? 1 : underline }}
-          />
-        </svg>
-      )}
+      <span className="relative">
+        {word.text}
+        {word.style === 'underline' && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 200 12"
+            preserveAspectRatio="none"
+            // Sized in em so it grows with the heading; spans exactly the word (B to l)
+            className="absolute inset-x-0 bottom-[-0.02em] h-[0.2em] w-full overflow-visible text-accent"
+          >
+            <motion.path
+              d="M2 9 C 45 3, 110 2, 198 6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="4"
+              strokeLinecap="round"
+              style={{ pathLength: reduceMotion ? 1 : underline }}
+            />
+          </svg>
+        )}
+      </span>
+      {/* Pulled in slightly: kerning can't close the gap across the span boundary */}
+      {word.suffix && <span className="-ml-[0.06em]">{word.suffix}</span>}
     </motion.span>
   );
 }
@@ -115,31 +111,65 @@ export default function AboutSection() {
     offset: ['start 0.9', 'start 0.35'],
   });
 
+  const contentRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: revealProgress } = useScroll({
     target: photoRef,
     offset: ['start end', 'center center'],
   });
-  const { scrollYProgress: passProgress } = useScroll({
-    target: photoRef,
-    offset: ['start end', 'end start'],
+
+  // Gap between the full-width photo row and the text content edges (label left / paragraph
+  // right). The photo starts clipped to exactly these edges and opens out to full bleed.
+  const [edges, setEdges] = useState({ left: 0, right: 0 });
+  const [isDesktop, setIsDesktop] = useState(false);
+  useEffect(() => {
+    const content = contentRef.current;
+    const photo = photoRef.current;
+    if (!content || !photo) return;
+    const mq = window.matchMedia('(min-width: 768px)');
+    const measure = () => {
+      const c = content.getBoundingClientRect();
+      const cs = getComputedStyle(content);
+      const p = photo.getBoundingClientRect();
+      setEdges({
+        left: Math.max(c.left + parseFloat(cs.paddingLeft) - p.left, 0),
+        right: Math.max(p.right - (c.right - parseFloat(cs.paddingRight)), 0),
+      });
+      setIsDesktop(mq.matches);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(content);
+    ro.observe(photo);
+    mq.addEventListener('change', measure);
+    return () => {
+      ro.disconnect();
+      mq.removeEventListener('change', measure);
+    };
+  }, []);
+
+  // Phones and reduced motion get a static photo
+  const animate = isDesktop && !reduceMotion;
+  const START_RADIUS = 28;
+  // clip-path + transform/opacity only: repaints and compositing, never layout
+  const clipPath = useTransform(revealProgress, (p) => {
+    const k = 1 - p;
+    return `inset(0px ${edges.right * k}px 0px ${edges.left * k}px round ${START_RADIUS * k}px)`;
   });
-  // Card opens out to full bleed as it reaches the middle of the screen
-  const clipPath = useTransform(
-    revealProgress,
-    [0, 1],
-    ['inset(0% 8% 0% 8% round 28px)', 'inset(0% 0% 0% 0% round 0px)']
-  );
-  // Rests slightly zoomed so the building fills the wide frame; settles slowly on scroll
-  const imageScale = useTransform(passProgress, [0, 1], [1.25, 1.15]);
+  const imageScale = useTransform(revealProgress, [0, 1], [1.15, 1]);
+  const badgeOpacity = useTransform(revealProgress, [0, 0.4], [1, 0]);
+  const badgeScale = useTransform(revealProgress, [0, 0.4], [1, 0.8]);
+  const staticClip = reduceMotion
+    ? 'none'
+    : `inset(0px ${edges.right}px 0px ${edges.left}px round ${START_RADIUS}px)`;
 
   return (
     <section
       id="about"
-      className="relative z-10 overflow-hidden rounded-t-3xl bg-white pb-16 pt-10 shadow-[0_-20px_60px_rgba(15,27,53,0.25)] md:rounded-t-[3rem] lg:pb-20 lg:pt-14"
+      className="relative z-10 overflow-hidden rounded-t-3xl bg-white pb-10 pt-10 shadow-[0_-20px_60px_rgba(15,27,53,0.25)] md:rounded-t-[3rem] md:pb-0 lg:pt-14"
       aria-label="About Om Janahithaya English Medium School Bantwal"
     >
-      <div className="mx-auto max-w-7xl px-5 lg:px-8">
+      <div ref={contentRef} className="mx-auto max-w-7xl px-5 lg:px-8">
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
           <motion.div
             variants={reduceMotion ? enterInstant : enter}
@@ -154,7 +184,7 @@ export default function AboutSection() {
             </p>
             <h2
               ref={headlineRef}
-              className="font-heading text-4xl font-black leading-tight tracking-tight text-primary lg:text-5xl"
+              className="font-heading text-[2.75rem] font-black leading-[1.08] tracking-tight text-primary sm:text-[3rem] lg:text-[3.875rem]"
             >
               {HEADLINE.map((word, i) => {
                 const step = 1 / HEADLINE.length;
@@ -167,6 +197,8 @@ export default function AboutSection() {
                       reduceMotion={reduceMotion}
                     />
                     {i < HEADLINE.length - 1 && ' '}
+                    {/* Fixed three-line break from sm up; phones wrap naturally */}
+                    {word.breakAfter && <br className="hidden sm:inline" />}
                   </span>
                 );
               })}
@@ -211,16 +243,16 @@ export default function AboutSection() {
         className="relative mt-14 lg:mt-20"
       >
         <motion.div
-          style={{ clipPath: reduceMotion ? 'none' : clipPath }}
+          style={{ clipPath: animate ? clipPath : staticClip }}
           className="relative aspect-[3/2] w-full overflow-hidden bg-slate-100 sm:aspect-[2/1] lg:aspect-auto lg:h-[min(42.857vw,680px)]"
         >
           <motion.div
             className="absolute inset-0 origin-[50%_40%]"
-            style={{ scale: reduceMotion ? 1.15 : imageScale }}
+            style={{ scale: animate ? imageScale : 1 }}
           >
             <Image
               src="/images/school-front.jpg"
-              alt="Main block and courtyard of Om Janahithaya English Medium School, Arala, Bantwal"
+              alt="Om Janahithaya English Medium School main block and courtyard, Arala, Bantwal"
               fill
               className="object-cover object-[50%_40%]"
               sizes="100vw"
@@ -228,10 +260,15 @@ export default function AboutSection() {
           </motion.div>
         </motion.div>
 
-        {/* Rotating stamp — decorative; the same facts are in the list below */}
-        <div
+        {/* Rotating stamp — decorative */}
+        {/* Sits on the photo's starting top-right corner; fades out early in the expansion */}
+        <motion.div
           aria-hidden="true"
-          className="absolute -top-12 right-[6%] z-10 h-24 w-24 sm:-top-14 sm:h-28 sm:w-28 lg:-top-16 lg:h-32 lg:w-32"
+          style={{
+            right: edges.right + 24,
+            ...(animate ? { opacity: badgeOpacity, scale: badgeScale } : {}),
+          }}
+          className="absolute -top-12 z-10 h-24 w-24 sm:-top-14 sm:h-28 sm:w-28 lg:-top-16 lg:h-32 lg:w-32"
         >
           <svg viewBox="0 0 100 100" className="h-full w-full animate-spin-slow motion-reduce:animate-none">
             <circle cx="50" cy="50" r="50" className="fill-primary" />
@@ -246,60 +283,8 @@ export default function AboutSection() {
             </text>
           </svg>
           <Star className="absolute inset-0 m-auto h-7 w-7 text-accent lg:h-9 lg:w-9" />
-        </div>
-
-        <p className="mx-auto mt-3 max-w-7xl px-5 text-sm text-slate-500 lg:px-8">
-          The main block and courtyard during the monsoon, Arala, Bantwal.
-        </p>
+        </motion.div>
       </motion.div>
-
-      <dl className="sr-only">
-        {FACTS.map((fact) => (
-          <div key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      {/* Moving ticker; reduced-motion visitors get the static row below instead */}
-      <div
-        aria-hidden="true"
-        className="group mt-12 overflow-hidden border-y border-slate-200 py-5 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] motion-reduce:hidden lg:mt-16 lg:py-7"
-      >
-        <div className="flex w-max animate-marquee group-hover:[animation-play-state:paused]">
-          {[0, 1].map((copy) => (
-            <ul key={copy} className="flex shrink-0 items-center">
-              {FACTS.map((fact, i) => (
-                <li key={fact.label} className="flex items-center">
-                  <span
-                    className={`whitespace-nowrap px-6 lg:px-10 ${
-                      i % 2
-                        ? 'font-heading text-3xl font-black tracking-tight text-accent lg:text-6xl'
-                        : 'font-heading text-3xl font-black tracking-tight text-primary lg:text-6xl'
-                    }`}
-                  >
-                    {fact.ticker}
-                  </span>
-                  <Star className="h-5 w-5 shrink-0 text-accent lg:h-8 lg:w-8" />
-                </li>
-              ))}
-            </ul>
-          ))}
-        </div>
-      </div>
-
-      <ul
-        aria-hidden="true"
-        className="mx-auto mt-12 hidden max-w-7xl flex-wrap items-center gap-x-5 gap-y-2 border-y border-slate-200 px-5 py-5 font-heading text-xl font-black tracking-tight text-primary motion-reduce:flex lg:px-8"
-      >
-        {FACTS.map((fact) => (
-          <li key={fact.label} className="flex items-center gap-5">
-            {fact.ticker}
-            <Star className="h-3.5 w-3.5 text-accent" />
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
