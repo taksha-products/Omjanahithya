@@ -3,7 +3,8 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { SCHOOL } from '@/lib/constants';
-import { IMAGES } from '@/lib/images';
+import { IMAGES, VIDEOS } from '@/lib/images';
+import LazyVideo from '@/components/shared/LazyVideo';
 import AnimatedCounter from '@/components/shared/AnimatedCounter';
 import { inViewViewport, staggerContainer, springScale } from '@/lib/animations';
 
@@ -91,16 +92,11 @@ export default function StatsBar() {
           className="gradient-border col-span-2"
         >
           <div className="glass-card relative aspect-[16/10] overflow-hidden p-0 sm:aspect-auto sm:min-h-[180px]">
-            <video
-              autoPlay
-              muted
-              loop
-              playsInline
+            <LazyVideo
+              src={VIDEOS.campusLife}
               poster={IMAGES.schoolBuilding}
               className="absolute inset-0 h-full w-full object-cover"
-            >
-              <source src="/videos/hero-drone.mp4" type="video/mp4" />
-            </video>
+            />
             <div className="absolute inset-0 bg-deep/20" />
             <div className="absolute bottom-4 left-4 rounded-full bg-deep/80 px-3 py-1 text-xs font-semibold uppercase tracking-widest text-dark-text backdrop-blur-sm">
               Campus Life

@@ -49,8 +49,6 @@ module.exports = {
       fontFamily: {
         heading: ['var(--font-plus-jakarta)', 'Plus Jakarta Sans', 'sans-serif'],
         body: ['var(--font-inter)', 'Inter', 'sans-serif'],
-        // Editorial accent words only — never body copy
-        'accent-serif': ['var(--font-instrument-serif)', 'Georgia', 'serif'],
       },
       keyframes: {
         marquee: {

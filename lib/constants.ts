@@ -374,9 +374,10 @@ export const GALLERY_PREVIEW_IMAGES = [
     category: 'Infrastructure',
   },
   {
-    src: IMAGES.scienceLab,
-    alt: 'Science laboratory Om Janahithaya School',
-    category: 'Labs',
+    // Real campus photo (the stock science-lab URL here returned 404)
+    src: '/images/results/campus-courtyard-aerial.jpg',
+    alt: 'Aerial view of the Om Janahithaya campus courtyard and buildings in Arala, Bantwal',
+    category: 'Campus',
   },
 ];
 
