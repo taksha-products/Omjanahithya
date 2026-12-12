@@ -262,8 +262,8 @@ export default function WhyChooseUs() {
               title="Experienced Faculty"
               description={`${SCHOOL.teacherCount} dedicated teachers with years of classroom expertise`}
               photo="/images/why/faculty.webp"
-              alt="Teacher reading with a group of smiling students around a classroom table"
-              position="center 35%"
+              alt="Teacher explaining a passage in a textbook to a group of students around a classroom desk"
+              position="center 40%"
               sizes="(min-width: 640px) 50vw, 100vw"
             />
           </li>
@@ -297,7 +297,7 @@ export default function WhyChooseUs() {
               title="Smart Classrooms"
               description="Interactive digital boards that make lessons come alive"
               photo="/images/why/smart-class.webp"
-              alt="Student pointing at shapes on an interactive smart board while classmates raise their hands"
+              alt="Student pointing at shapes on a smart board while her teacher guides her and classmates watch"
               position="center 30%"
               sizes="(min-width: 640px) 50vw, 100vw"
             />

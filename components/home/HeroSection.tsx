@@ -28,6 +28,8 @@ export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const isMobileRef = useRef(false);
+  // Set once the page has loaded and the video is allowed to play
+  const videoStartedRef = useRef(false);
 
   useEffect(() => {
     const mq = window.matchMedia('(max-width: 767px)');
@@ -35,6 +37,28 @@ export default function HeroSection() {
     update();
     mq.addEventListener('change', update);
     return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // Start the video only after the page has loaded, so it doesn't take bandwidth from the
+  // images further down. The poster shows until then.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    let timer: number | undefined;
+    const start = () => {
+      timer = window.setTimeout(() => {
+        videoStartedRef.current = true;
+        video.preload = 'auto';
+        video.load();
+        video.play().catch(() => {});
+      }, 300);
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      window.removeEventListener('load', start);
+      if (timer) window.clearTimeout(timer);
+    };
   }, []);
   // The hero is sticky, so its own offset moves while stuck. Measure from a
   // non-sticky marker placed just before it: 0 = hero at rest, 1 = fully covered.
@@ -54,7 +78,7 @@ export default function HeroSection() {
   // Pause the video while the hero is fully covered
   useMotionValueEvent(progress, 'change', (p) => {
     const video = videoRef.current;
-    if (!video) return;
+    if (!video || !videoStartedRef.current) return;
     if (p >= 1 && !video.paused) video.pause();
     else if (p < 1 && video.paused) video.play().catch(() => {});
   });
@@ -74,11 +98,10 @@ export default function HeroSection() {
           <div className="absolute inset-0 overflow-hidden">
             <video
               ref={videoRef}
-              autoPlay
               muted
               loop
               playsInline
-              preload="metadata"
+              preload="none"
               poster={VIDEOS.heroDronePoster}
               className="absolute inset-0 h-full w-full object-cover object-center brightness-[0.9] contrast-[1.05]"
               aria-label="Om Janahithaya English Medium School campus aerial drone view, Arala, Bantwal, Karnataka"

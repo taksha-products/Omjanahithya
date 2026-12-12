@@ -147,7 +147,7 @@ const PROGRAMS = PROGRAMS_DATA.map((program) => {
 const EASE = [0.22, 1, 0.36, 1] as const;
 // Photo reveal: an even ease-in-out, so the wipe starts and finishes softly instead of snapping open
 const REVEAL_EASE = [0.65, 0, 0.35, 1] as const;
-const REVEAL_S = 1.4;
+const REVEAL_S = 0.7;
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
@@ -243,7 +243,7 @@ function Stage({
             initial={false}
             animate={{ opacity: shown ? 1 : 0, x: outward * frameOffset, y: frameOffset }}
             transition={{
-              opacity: { duration: animate ? 1.2 : 0, ease: 'easeOut' },
+              opacity: { duration: animate ? 0.6 : 0, ease: 'easeOut' },
               x: { duration: animate ? 0.6 : 0, ease: 'easeOut' },
               y: { duration: animate ? 0.6 : 0, ease: 'easeOut' },
             }}
@@ -263,7 +263,7 @@ function Stage({
             transition={{
               clipPath: { duration: animate ? REVEAL_S : 0, ease: REVEAL_EASE },
               // A light fade under the wipe softens its leading edge
-              opacity: { duration: animate ? 0.9 : 0, ease: 'easeOut' },
+              opacity: { duration: animate ? 0.45 : 0, ease: 'easeOut' },
             }}
             className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-slate-200 shadow-xl shadow-primary/10"
           >
@@ -271,7 +271,7 @@ function Stage({
             <motion.div
               initial={false}
               animate={{ scale: shown || !animate ? 1 : 1.08 }}
-              transition={{ duration: animate ? 1.8 : 0, ease: EASE }}
+              transition={{ duration: animate ? 1.0 : 0, ease: EASE }}
               style={animate ? { y: imageY } : undefined}
               className="absolute inset-x-0 -top-[5%] h-[110%]"
             >
@@ -285,7 +285,9 @@ function Stage({
                   src={prog.photo}
                   alt={prog.photoAlt}
                   fill
-                  loading="lazy"
+                  // Eager: the six photos are small (~80 KB each) and lazy loading made them
+                  // start downloading only once scrolled near, so they appeared late
+                  loading="eager"
                   sizes="(min-width: 768px) 45vw, 85vw"
                   className="object-cover object-center"
                 />
@@ -300,7 +302,7 @@ function Stage({
                 ? { opacity: shown ? 1 : 0, x: shown ? 0 : cardOnRight ? 12 : -12 }
                 : { opacity: 1, x: 0 }
             }
-            transition={{ duration: animate ? 0.6 : 0, ease: EASE, delay: shown && animate ? 0.7 : 0 }}
+            transition={{ duration: animate ? 0.6 : 0, ease: EASE, delay: shown && animate ? 0.3 : 0 }}
             className={`absolute -bottom-7 z-10 flex items-center gap-2.5 rounded-2xl bg-white/85 px-3 py-2 shadow-lg shadow-primary/10 backdrop-blur-md md:-bottom-5 md:gap-3 md:px-4 md:py-3 ${
               cardOnRight ? '-right-4' : 'left-3 md:-left-4'
             }`}
@@ -468,7 +470,8 @@ export default function ProgramsSection() {
       setTrack({ top, height });
       setBadgeAt(centres.map((c) => (c - top) / height));
       setStageAt(centres.map((c) => c / wrap.offsetHeight));
-      setLead((window.innerHeight * 0.35) / wrap.offsetHeight);
+      // Reveal a stage while it is still well down the screen, so it is open before it is read
+      setLead((window.innerHeight * 0.6) / wrap.offsetHeight);
     };
     measure();
     const ro = new ResizeObserver(measure);
