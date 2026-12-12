@@ -30,7 +30,7 @@ export default function AdmissionsPage() {
     <>
       <SchemaOrg schema={[breadcrumbSchemaData, faqSchemaData]} />
       <PageHero
-        title="Admissions 2025-26"
+        title={`Admissions ${SCHOOL.admissionYear}`}
         subtitle="Apply for school admission in Bantwal — Nursery to Class 10 at Om Janahithaya"
         breadcrumbs={[{ label: 'Admissions' }]}
       />
@@ -100,7 +100,7 @@ export default function AdmissionsPage() {
             <AdmissionForm />
           </div>
           <div>
-            <SectionHeader label="Timeline" title="Important Dates" subtitle="Admission timeline 2025-26" centered={false} />
+            <SectionHeader label="Timeline" title="Important Dates" subtitle={`Admissions ${SCHOOL.admissionYear} open from ${SCHOOL.admissionOpensLabel}`} centered={false} />
             <div className="space-y-4">
               {IMPORTANT_DATES.map((item) => (
                 <div key={item.label} className="flex gap-4 rounded-2xl bg-surface p-5">

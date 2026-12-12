@@ -15,23 +15,26 @@ import {
 } from 'framer-motion'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Trophy, Star, ArrowRight, Medal, GraduationCap, type LucideIcon } from 'lucide-react'
+import { SSLC_RESULTS, initials } from '@/lib/results'
+import { ANNUAL_DAY } from '@/lib/annualDay'
 
-// ── Year-wise results, oldest → newest ───────────────────────
+// ── Year-wise results, oldest → newest (from lib/results.ts) ──
 // `percentage`/`students` of null show a "Results to be added" state.
-// TODO: fill in SSLC 2025 and 2026 figures from the school.
 type YearResult = {
   year: string
   percentage: number | null
   students: number | null
+  academicYear: string
   latest?: boolean
 }
 
-const YEARLY_RESULTS: YearResult[] = [
-  { year: 'SSLC 2023', percentage: 97, students: 134 },
-  { year: 'SSLC 2024', percentage: 98, students: 147 },
-  { year: 'SSLC 2025', percentage: null, students: null },
-  { year: 'SSLC 2026', percentage: null, students: null, latest: true },
-]
+const YEARLY_RESULTS: YearResult[] = SSLC_RESULTS.map((r, i) => ({
+  year: `SSLC ${r.year}`,
+  percentage: r.passRate,
+  students: r.students,
+  academicYear: r.academicYear,
+  latest: i === SSLC_RESULTS.length - 1,
+}))
 
 // Overall figure for the intro, from the years that have results
 const KNOWN = YEARLY_RESULTS.filter((r) => r.percentage !== null)
@@ -46,79 +49,57 @@ const KNOWN_SPAN = KNOWN.length
 // ── Photo groups between the slides ──────────────────────────
 // One group opens the timeline, one sits between each pair of years, and one closes it
 // (PHOTO_GROUPS[i] precedes year i). Each group is one large photo plus two smaller ones,
-// one above and one below the line. Real photos are campus frames from the drone video;
-// `src: null` is a placeholder — TODO: replace with real photos from each results year.
+// one above and one below the line: campus frames from the drone video and 2024–25 Annual Day
+// photos. `src: null` would show a "Photo" placeholder box.
 type Photo = { src: string | null; alt: string }
 type PhotoGroup = { photos: [Photo, Photo, Photo] }
-
-const PLACEHOLDER: Photo = { src: null, alt: 'Photo placeholder' }
 
 const PHOTO_GROUPS: PhotoGroup[] = [
   {
     photos: [
       { src: '/images/school-front.jpg', alt: 'Front of the Om Janahithaya main block and courtyard' },
       { src: '/images/results/campus-hilltop-mist.jpg', alt: 'The hilltop campus in Arala with morning mist over the valley' },
-      PLACEHOLDER,
+      ANNUAL_DAY.lamp,
     ],
   },
   {
     photos: [
       { src: '/images/results/campus-aerial-main-block.jpg', alt: 'Aerial view of the Om Janahithaya main block surrounded by greenery' },
       { src: '/images/results/campus-tall-block.jpg', alt: 'The four-storey school block beside the campus road' },
-      PLACEHOLDER,
+      ANNUAL_DAY.stage,
     ],
   },
   {
     photos: [
       { src: '/images/results/campus-wide-view.jpg', alt: 'Wide view of the campus buildings on the hill' },
       { src: '/images/results/campus-courtyard-aerial.jpg', alt: 'Aerial view of the campus courtyard and buildings' },
-      PLACEHOLDER,
+      ANNUAL_DAY.frontRows,
     ],
   },
   {
     photos: [
       { src: '/images/results/campus-front-angle.jpg', alt: 'The main block and courtyard seen from the side' },
-      PLACEHOLDER,
-      PLACEHOLDER,
+      ANNUAL_DAY.speech,
+      ANNUAL_DAY.staff,
     ],
   },
   {
     photos: [
       { src: '/images/results/campus-gate-results-banner.jpg', alt: 'School entrance gate with a banner congratulating SSLC distinction holders' },
       { src: '/images/results/distinction-holders-banner.jpg', alt: 'Close-up of the banner showing photos of SSLC distinction holders' },
-      PLACEHOLDER,
+      ANNUAL_DAY.honour,
     ],
   },
 ]
 
-// ── Toppers — keep your EXACT names and percentages ──────────
-// Replace Unsplash URLs with real student photos when available
-const TOPPERS = [
-  {
-    name: 'Ananya Rao',
-    percentage: '98%',
-    year: 'Class of 2024',
-    photo: 'https://images.unsplash.com/photo-1607346256330-dee7af15f7c5?w=400&q=80',
-  },
-  {
-    name: 'Rohan Shetty',
-    percentage: '97%',
-    year: 'Class of 2024',
-    photo: 'https://images.unsplash.com/photo-1529390079861-591de354faf5?w=400&q=80',
-  },
-  {
-    name: 'Priya Gowda',
-    percentage: '96%',
-    year: 'Class of 2024',
-    photo: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=400&q=80',
-  },
-  {
-    name: 'Karthik Bhat',
-    percentage: '95%',
-    year: 'Class of 2023',
-    photo: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80',
-  },
-]
+// ── Toppers: one per year, from lib/results.ts ───────────────
+// No student photos yet, so each shows initials. TODO: add photos (with consent) when available.
+const TOPPERS: { name: string; percentage: string; year: string; photo: string | null }[] = SSLC_RESULTS.map((r) => ({
+  name: r.topper.name,
+  percentage: r.topper.score,
+  year: `Class of ${r.year}`,
+  photo: null,
+}))
 
 // ── Achievement badges — keep your EXACT text ────────────────
 const ACHIEVEMENTS = [
@@ -623,9 +604,9 @@ export function ResultsSection() {
                 </span>{' '}
                 pass rate
               </p>
-              {r.students !== null && (
-                <p className="mb-4 mt-2 text-base text-slate-400">{r.students} students passed</p>
-              )}
+              <p className="mb-4 mt-2 text-base text-slate-400">
+                {r.students !== null ? `${r.students} students passed` : `Academic year ${r.academicYear}`}
+              </p>
               <ProgressBar percentage={r.percentage} active={isActive(slideIndex)} instant={instant} />
             </>
           ) : (
@@ -642,14 +623,18 @@ export function ResultsSection() {
             <ul className="divide-y divide-white/10 border-y border-white/10">
               {toppers.map((t) => (
                 <li key={t.name} className="flex items-center gap-3 py-2">
-                  <div className="relative h-7 w-7 shrink-0 overflow-hidden rounded-full">
-                    <Image
-                      src={t.photo}
-                      alt={`${t.name}, SSLC topper at Om Janahithaya School Bantwal`}
-                      fill
-                      sizes="28px"
-                      className="object-cover object-top"
-                    />
+                  <div className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent/20 text-[11px] font-bold text-accent">
+                    {t.photo ? (
+                      <Image
+                        src={t.photo}
+                        alt={`${t.name}, SSLC topper at Om Janahithaya School Bantwal`}
+                        fill
+                        sizes="28px"
+                        className="object-cover object-top"
+                      />
+                    ) : (
+                      <span aria-hidden="true">{initials(t.name)}</span>
+                    )}
                   </div>
                   <span className="flex-1 text-sm font-semibold text-white">{t.name}</span>
                   <span className="text-sm font-bold text-accent">{t.percentage}</span>
@@ -709,7 +694,7 @@ export function ResultsSection() {
                 href="/results"
                 className="mt-8 inline-flex items-center gap-2 rounded-xl border-2 border-accent px-8 py-4 text-sm font-bold text-accent transition-all duration-200 hover:bg-accent hover:text-white"
               >
-                View All Results (2019–2026)
+                View All Results
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>

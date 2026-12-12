@@ -33,6 +33,22 @@ function LinkedInIcon() {
   );
 }
 
+function XIcon() {
+  return (
+    <svg className="h-3.5 w-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+const SOCIALS = [
+  { label: 'Facebook', href: SCHOOL.socialFacebook, Icon: FacebookIcon },
+  { label: 'Instagram', href: SCHOOL.socialInstagram, Icon: InstagramIcon },
+  { label: 'X', href: SCHOOL.socialTwitter, Icon: XIcon },
+  { label: 'YouTube', href: SCHOOL.socialYoutube, Icon: YoutubeIcon },
+  { label: 'LinkedIn', href: SCHOOL.socialLinkedIn, Icon: LinkedInIcon },
+];
+
 export default function Topbar() {
   return (
     <div className="hidden bg-[#0F1B35] py-2.5 md:block">
@@ -68,42 +84,25 @@ export default function Topbar() {
         <div className="flex shrink-0 items-center gap-4">
           <span className="text-xs font-medium text-white/60">Follow Us :</span>
           <div className="flex items-center gap-3">
-            <a
-              href={SCHOOL.socialFacebook}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/60 transition-colors hover:text-white"
-              aria-label="Visit us on Facebook"
-            >
-              <FacebookIcon />
-            </a>
-            <a
-              href={SCHOOL.socialInstagram}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/60 transition-colors hover:text-white"
-              aria-label="Visit us on Instagram"
-            >
-              <InstagramIcon />
-            </a>
-            <a
-              href={SCHOOL.socialYoutube}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/60 transition-colors hover:text-white"
-              aria-label="Visit us on YouTube"
-            >
-              <YoutubeIcon />
-            </a>
-            <a
-              href={SCHOOL.socialLinkedIn}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/60 transition-colors hover:text-white"
-              aria-label="Visit us on LinkedIn"
-            >
-              <LinkedInIcon />
-            </a>
+            {SOCIALS.map(({ label, href, Icon }) =>
+              href ? (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-white/60 transition-colors hover:text-white"
+                  aria-label={`Visit us on ${label}`}
+                >
+                  <Icon />
+                </a>
+              ) : (
+                // No URL yet (LinkedIn): shown, but not a link
+                <span key={label} title={`${label} — coming soon`} aria-hidden="true" className="text-white/30">
+                  <Icon />
+                </span>
+              )
+            )}
           </div>
         </div>
       </div>

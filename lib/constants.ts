@@ -1,41 +1,55 @@
 import { IMAGES } from './images';
+import { SSLC_RESULTS } from './results';
 
 const SITE_URL = 'https://omjanahithaya.com';
+
+/** SSLC board pass rate (%): 100% every year (confirmed by the school). Every section quotes this. */
+export const RESULTS_PERCENT = 100;
+
+/** The school opened in June 2019 */
+export const ESTABLISHED_YEAR = 2019;
+/** Whole years since June 2019, worked out at build time (7 in late 2026) */
+export const YEARS_OF_EXCELLENCE = Math.floor((Date.now() - Date.UTC(ESTABLISHED_YEAR, 5, 1)) / (365.25 * 24 * 60 * 60 * 1000));
 
 export const SCHOOL = {
   name: 'Om Janahithaya English Medium School',
   shortName: 'Om Janahithaya School',
-  // TODO: Replace with actual founding year
-  tagline: 'Shaping Bright Futures Since 1998',
+  tagline: `Shaping Bright Futures Since ${ESTABLISHED_YEAR}`,
   subTagline:
     'Quality English Medium Education from Nursery to 10th Standard',
   address: 'Arala, Bantwal, Dakshina Kannada, Karnataka — 574219',
-  // TODO: Replace with actual phone number
-  phone: '+91-XXXXXXXXXX',
-  // TODO: Replace with actual alternate phone number
-  phone2: '+91-XXXXXXXXXX',
+  phone: '+91-9972945793',
+  // Optional second number — leave empty to hide it everywhere
+  phone2: '',
   // TODO: Replace with actual school email if different
   email: 'info@omjanahithaya.com',
-  // TODO: Replace with actual WhatsApp number (country code + number, no +)
-  whatsapp: '91XXXXXXXXXX',
+  // WhatsApp number (country code + number, no +)
+  whatsapp: '919972945793',
   mapUrl: 'https://maps.app.goo.gl/7PjEBmuvyGiEkD6j8',
   mapEmbed:
     'https://maps.google.com/maps?q=Om+Janahithaya+English+Medium+School+Arala+Bantwal+Dakshina+Kannada+Karnataka+574219&output=embed&z=16',
   siteUrl: SITE_URL,
-  socialFacebook: 'https://facebook.com/omjanahithaya',
-  socialInstagram: 'https://instagram.com/omjanahithaya',
-  socialTwitter: 'https://twitter.com/omjanahithaya',
-  socialLinkedIn: 'https://linkedin.com/company/omjanahithaya',
-  socialYoutube: 'https://youtube.com/@omjanahithaya',
+  socialFacebook: 'https://www.facebook.com/profile.php?id=61591937678721',
+  socialInstagram: 'https://www.instagram.com/omjanahithaya',
+  socialTwitter: 'https://x.com/omjanahithaya',
+  // TODO: add the LinkedIn page URL. While empty, the LinkedIn icon shows but isn't a link.
+  socialLinkedIn: '',
+  socialYoutube: 'https://www.youtube.com/@OmJanahithaya',
   // TODO: Update after Google Business Profile setup
   googleBusiness: 'https://g.page/omjanahithaya',
   googleRating: '4.9',
-  // TODO: Replace with actual founding year
-  established: '1998',
-  studentCount: '500+',
-  teacherCount: '30+',
-  passPct: '98%',
-  yearsExp: '25+ Years',
+  established: String(ESTABLISHED_YEAR),
+  studentCount: '1000+',
+  teacherCount: '60+',
+  /** School hours, shown in the footer, contact page and contact strip */
+  hoursDays: 'Monday – Saturday',
+  hoursTime: '9:00 AM – 5:00 PM',
+  /** Admissions currently advertised */
+  admissionYear: '2027-28',
+  admissionOpensLabel: '1 January 2027',
+  admissionOpensDate: '2027-01-01',
+  passPct: `${RESULTS_PERCENT}%`,
+  yearsExp: `${YEARS_OF_EXCELLENCE}+ Years`,
   description:
     'Om Janahithaya English Medium School in Arala, Bantwal offers quality Karnataka State Board education from Nursery to Class 10 (SSLC). One of the best English medium schools in Bantwal and Dakshina Kannada.',
   aboutParagraph1:
@@ -53,7 +67,6 @@ export const NAV_LINKS = [
   { label: 'About', href: '/about' },
   { label: 'Academics', href: '/academics' },
   { label: 'Admissions', href: '/admissions' },
-  { label: 'Faculty', href: '/faculty' },
   { label: 'Gallery', href: '/gallery' },
   { label: 'Results', href: '/results' },
   { label: 'Fees', href: '/fee-structure' },
@@ -154,13 +167,13 @@ export const PROGRAMS = [
 export const WHY_CHOOSE_US = [
   {
     title: 'Experienced Faculty',
-    description: '30+ dedicated teachers with years of classroom expertise',
+    description: '60+ dedicated teachers with years of classroom expertise',
     icon: 'users',
     color: '#1A3FD4',
   },
   {
     title: 'Outstanding Results',
-    description: 'Consistent 95–98% pass rate in SSLC board exams',
+    description: `${RESULTS_PERCENT}% pass rate in SSLC board exams, every year`,
     icon: 'trending-up',
     color: '#FF5C00',
   },
@@ -233,32 +246,12 @@ export const FACULTY_HIGHLIGHTS = [
   },
 ];
 
-export const SSLC_TOPPERS = [
-  {
-    name: 'Ananya Rao',
-    marks: '98%',
-    year: '2024',
-    image: IMAGES.studentGirl,
-  },
-  {
-    name: 'Rohan Shetty',
-    marks: '97%',
-    year: '2024',
-    image: IMAGES.studentBoy,
-  },
-  {
-    name: 'Priya Gowda',
-    marks: '96%',
-    year: '2024',
-    image: IMAGES.studentGirl2,
-  },
-  {
-    name: 'Karthik Bhat',
-    marks: '95%',
-    year: '2023',
-    image: IMAGES.studentBoy2,
-  },
-];
+/** SSLC toppers, newest first (from lib/results.ts). No photos yet: pages show initials. */
+export const SSLC_TOPPERS = [...SSLC_RESULTS].reverse().map((r) => ({
+  name: r.topper.name,
+  marks: r.topper.score,
+  year: String(r.year),
+}));
 
 export const ACHIEVEMENT_BADGES = [
   { label: 'State Rank Holder', icon: 'trophy' },
@@ -274,12 +267,6 @@ export const ACADEMICS_LINKS = [
   { label: 'Secondary (9-10)', href: '/academics' },
   { label: 'Fee Structure', href: '/fee-structure' },
   { label: 'Results', href: '/results' },
-];
-
-export const RESULTS = [
-  { year: '2024', passRate: '98%', distinction: '45%', topScore: '98%', studentsPassed: 147 },
-  { year: '2023', passRate: '97%', distinction: '42%', topScore: '97%', studentsPassed: 142 },
-  { year: '2022', passRate: '95%', distinction: '38%', topScore: '95%', studentsPassed: 138 },
 ];
 
 export const TESTIMONIALS = [
@@ -390,10 +377,10 @@ export const GALLERY_PREVIEW_VIDEO = {
 export const NEWS_EVENTS = [
   {
     id: '1',
-    title: 'School Admission 2025-26 Open Now',
-    date: '2025-06-01',
+    title: 'Admissions 2027-28 Open from 1 January',
+    date: '2027-01-01',
     excerpt:
-      'Admissions open for Nursery to Class 10. Apply now for school admission in Bantwal at Om Janahithaya English Medium School.',
+      'Admissions for 2027-28 open on 1 January 2027 for Nursery to Class 10. Apply for school admission in Bantwal at Om Janahithaya English Medium School.',
     image: IMAGES.graduation,
     category: 'Admissions',
   },
@@ -408,20 +395,12 @@ export const NEWS_EVENTS = [
   },
   {
     id: '3',
-    title: 'SSLC Results 2024 — 98% Pass Rate',
-    date: '2024-05-20',
+    title: 'SSLC Results 2026 — 100% Pass Rate',
+    // TODO: confirm the date the 2026 results were announced
+    date: '2026-05-02',
     excerpt:
-      'Congratulations to our SSLC students for achieving 98% pass rate with 45% distinction. Proud moment for Bantwal!',
+      'Congratulations to our SSLC 2026 batch on a 100% pass result, led by school topper Neha D S with 96.64%. Proud moment for Bantwal!',
     image: IMAGES.graduation,
     category: 'Results',
   },
-];
-
-export const FEE_STRUCTURE = [
-  { grade: 'Nursery', tuition: '₹8,000', annual: '₹12,000', other: '₹2,000' },
-  { grade: 'LKG / UKG', tuition: '₹9,000', annual: '₹13,000', other: '₹2,500' },
-  { grade: 'Class 1 - 3', tuition: '₹10,000', annual: '₹14,000', other: '₹3,000' },
-  { grade: 'Class 4 - 5', tuition: '₹11,000', annual: '₹15,000', other: '₹3,000' },
-  { grade: 'Class 6 - 8', tuition: '₹12,000', annual: '₹16,000', other: '₹3,500' },
-  { grade: 'Class 9 - 10', tuition: '₹14,000', annual: '₹18,000', other: '₹4,000' },
 ];

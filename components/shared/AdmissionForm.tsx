@@ -137,7 +137,7 @@ export default function AdmissionForm() {
             {...register('phone')}
             type="tel"
             className={inputClass}
-            placeholder="+91-XXXXXXXXXX"
+            placeholder="10-digit mobile number"
             autoComplete="tel"
           />
           {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone.message}</p>}

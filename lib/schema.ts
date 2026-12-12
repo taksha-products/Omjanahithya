@@ -54,7 +54,7 @@ export function schoolSchema(): Record<string, unknown> {
         'Saturday',
       ],
       opens: '09:00',
-      closes: '16:30',
+      closes: '17:00',
     },
     educationalCredentialAwarded: 'Karnataka State Board SSLC',
     hasOfferCatalog: {

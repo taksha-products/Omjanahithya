@@ -36,7 +36,7 @@ export default function ContactPage() {
     { icon: MapPin, title: 'Address', content: SCHOOL.address },
     { icon: Phone, title: 'Phone', content: SCHOOL.phone, href: `tel:${SCHOOL.phone}` },
     { icon: Mail, title: 'Email', content: SCHOOL.email, href: `mailto:${SCHOOL.email}` },
-    { icon: Clock, title: 'School Hours', content: 'Monday – Friday: 8:30 AM – 4:30 PM' },
+    { icon: Clock, title: 'School Hours', content: `${SCHOOL.hoursDays}: ${SCHOOL.hoursTime}` },
   ];
 
   return (

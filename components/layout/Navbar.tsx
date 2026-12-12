@@ -14,7 +14,6 @@ const NAV_ITEMS = [
     label: 'About',
     children: [
       { label: 'About School',  href: '/about',           desc: 'Our story, vision & mission' },
-      { label: 'Our Faculty',   href: '/faculty',         desc: 'Meet our dedicated educators' },
       { label: 'Facilities',    href: '/about#facilities', desc: 'Infrastructure & campus life' },
       { label: 'Core Values',   href: '/about#values',    desc: 'What we stand for' },
     ],

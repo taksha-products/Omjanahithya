@@ -22,7 +22,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/contact',
     '/results',
     '/academics',
-    '/faculty',
     '/gallery',
     '/fee-structure',
     '/news-events',

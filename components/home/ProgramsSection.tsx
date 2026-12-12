@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, BookOpen, Check, GraduationCap, Monitor, PencilLine, School, Shapes, type LucideIcon } from 'lucide-react';
-import { PROGRAMS as PROGRAMS_DATA } from '@/lib/constants';
+import { PROGRAMS as PROGRAMS_DATA, RESULTS_PERCENT } from '@/lib/constants';
 import { useHydratedReducedMotion } from '@/lib/useHydratedReducedMotion';
 
 // Colour per school phase: `accent` for frames, checks and the card icon, `soft` for pill and
@@ -90,7 +90,7 @@ const PROGRAM_META: Record<
     label: 'Class 9–10',
     title: 'SSLC Preparation',
     age: 'Ages 14–16',
-    points: ['98% board pass rate', 'Regular mock exams & tests', 'Personal mentoring & guidance'],
+    points: [`${RESULTS_PERCENT}% board pass rate`, 'Regular mock exams & tests', 'Personal mentoring & guidance'],
     href: '/academics#secondary',
     phase: 'secondary',
     fact: { title: 'SSLC', detail: 'Mock exams & mentoring', icon: GraduationCap },
