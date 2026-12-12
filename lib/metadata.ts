@@ -104,13 +104,13 @@ export const defaultMetadata: Metadata = {
 export const homeMetadata = generateMeta({
   title: SITE_TITLE,
   description:
-    'Om Janahithaya English Medium School in Arala, Bantwal offers quality education from Nursery to 10th Standard. Experienced faculty, 98% pass rate, affordable fees. Admissions open 2025-26.',
+    'Om Janahithaya English Medium School in Arala, Bantwal offers quality education from Nursery to 10th Standard. Experienced faculty, 100% SSLC pass rate, affordable fees. Admissions 2027-28 open from 1 January 2027.',
   keywords:
     'best school in bantwal, english medium school bantwal, school admission bantwal, nursery school bantwal, 10th class school bantwal, Om Janahithaya school',
   canonical: SCHOOL.siteUrl,
   ogTitle: 'Om Janahithaya English Medium School — Best School in Bantwal',
   ogDescription:
-    'Om Janahithaya English Medium School in Arala, Bantwal offers quality education from Nursery to 10th Standard. Experienced faculty, 98% pass rate, affordable fees. Admissions open 2025-26.',
+    'Om Janahithaya English Medium School in Arala, Bantwal offers quality education from Nursery to 10th Standard. Experienced faculty, 100% SSLC pass rate, affordable fees. Admissions 2027-28 open from 1 January 2027.',
   ogImage: DEFAULT_OG_IMAGE,
   ogType: 'website',
   ogLocale: 'en_IN',
@@ -127,13 +127,13 @@ export const pageMetadata = {
     absoluteTitle: true,
   }),
   admissions: generateMeta({
-    title: 'School Admissions 2025-26 | Om Janahithaya School Bantwal',
+    title: 'School Admissions 2027-28 | Om Janahithaya School Bantwal',
     description:
       'Apply for admission at Om Janahithaya English Medium School, Bantwal. Admissions open for Nursery to Class 10. Simple process, affordable fees, quality education.',
     path: '/admissions',
     keywords: [
       'school admission in Bantwal',
-      'school admission Bantwal 2025',
+      'school admission Bantwal 2027',
       'how to apply school Bantwal',
       'English medium school admission Bantwal',
     ],
@@ -173,7 +173,7 @@ export const pageMetadata = {
   results: generateMeta({
     title: 'SSLC Results',
     description:
-      'SSLC results and academic achievements at Om Janahithaya English Medium School, Bantwal. 98% pass rate with outstanding distinction scores.',
+      'SSLC results and academic achievements at Om Janahithaya English Medium School, Bantwal. 100% SSLC pass rate every year, with toppers scoring up to 99.2%.',
     path: '/results',
     keywords: ['SSLC results Bantwal', 'school results Dakshina Kannada', '10th board results Bantwal'],
   }),

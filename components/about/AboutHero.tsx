@@ -4,12 +4,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { Award, Users, Presentation, Trophy } from 'lucide-react'
+import { SCHOOL, RESULTS_PERCENT, YEARS_OF_EXCELLENCE } from '@/lib/constants'
 
 const STATS = [
-  { icon: Award,        value: '25+',  label: 'Years of Excellence' },
-  { icon: Users,        value: '500+', label: 'Students Empowered'  },
-  { icon: Presentation, value: '30+',  label: 'Dedicated Teachers'  },
-  { icon: Trophy,       value: '98%',  label: 'SSLC Success Rate'   },
+  { icon: Award,        value: `${YEARS_OF_EXCELLENCE}+`, label: 'Years of Excellence' },
+  { icon: Users,        value: SCHOOL.studentCount, label: 'Students Empowered' },
+  { icon: Presentation, value: SCHOOL.teacherCount, label: 'Dedicated Teachers' },
+  { icon: Trophy,       value: `${RESULTS_PERCENT}%`, label: 'SSLC Success Rate'   },
 ]
 
 const fadeUp = {
@@ -71,7 +72,7 @@ export function AboutHero() {
           >
             Building Bright Futures
             <br />Since{' '}
-            <span className="text-accent">1998</span>
+            <span className="text-accent">{SCHOOL.established}</span>
           </motion.h1>
 
           {/* Subtitle */}

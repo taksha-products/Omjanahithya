@@ -45,7 +45,7 @@ export default function ContactStrip() {
             <Clock className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
             <div>
               <p className="mb-1 text-sm font-semibold text-dark-text">School Hours</p>
-              <p className="text-sm text-dark-muted">Monday – Friday: 8:30 AM – 4:30 PM</p>
+              <p className="text-sm text-dark-muted">{SCHOOL.hoursDays}: {SCHOOL.hoursTime}</p>
             </div>
           </div>
         </div>

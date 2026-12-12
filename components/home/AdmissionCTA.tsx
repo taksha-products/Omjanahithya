@@ -21,7 +21,7 @@ export default function AdmissionCTA() {
         className="pointer-events-none absolute -left-4 top-1/2 -translate-y-1/2 select-none text-[120px] font-black leading-none text-white/5 sm:text-[160px] lg:text-[200px]"
         aria-hidden="true"
       >
-        2025
+        {SCHOOL.admissionYear.slice(0, 4)}
       </span>
 
       <div
@@ -50,7 +50,7 @@ export default function AdmissionCTA() {
           </h2>
 
           <p className="mt-6 text-lg text-white/90 md:text-xl">
-            Admissions open for 2025-26. Nursery to Class 10.
+            Admissions {SCHOOL.admissionYear} open from {SCHOOL.admissionOpensLabel}. Nursery to Class 10.
           </p>
 
           <div className="mt-10 flex flex-wrap justify-center gap-4">

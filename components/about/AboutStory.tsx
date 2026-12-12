@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Eye, Target } from 'lucide-react'
+import { SCHOOL } from '@/lib/constants'
 
 const fadeUp = {
   hidden:  { opacity: 0, y: 24 },
@@ -41,7 +42,7 @@ export function AboutStory() {
               className="font-heading font-black text-primary text-3xl lg:text-4xl leading-tight tracking-tight mb-4"
             >
               Building Excellence
-              <br />Since 1998
+              <br />Since {SCHOOL.established}
             </motion.h2>
 
             {/* Orange divider */}
@@ -60,16 +61,16 @@ export function AboutStory() {
               className="space-y-4 text-slate-500 text-[15px] leading-relaxed"
             >
               <p>
-                Om Janahithaya English Medium School was founded in 1998 in Arala,
-                Bantwal with a vision to provide the best English medium education
+                Om Janahithaya English Medium School was founded in {SCHOOL.established} in
+                Arala, Bantwal with a vision to provide the best English medium education
                 in Bantwal. From a modest beginning, we have grown into a trusted
-                institution serving 500+ students across Dakshina Kannada.
+                institution serving {SCHOOL.studentCount} students across Dakshina Kannada.
               </p>
               <p>
                 Our Karnataka State Board affiliated curriculum, delivered from Nursery
                 to Class 10 (SSLC), combines academic rigour with sports, arts, and
                 values education. Parents across Bantwal, Mangalore, and surrounding
-                villages choose us for consistent SSLC results, caring faculty, and
+                villages choose us for a 100% SSLC pass record, caring faculty, and
                 affordable fees.
               </p>
               <p>

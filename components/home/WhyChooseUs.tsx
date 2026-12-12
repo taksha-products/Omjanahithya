@@ -2,21 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { animate, motion, useInView } from 'framer-motion';
-import {
-  Users,
-  Trophy,
-  GraduationCap,
-  Palette,
-  Monitor,
-  Shield,
-  ArrowRight,
-  Award,
-  type LucideIcon,
-} from 'lucide-react';
-import FactsMarquee from '@/components/home/FactsMarquee';
-import { IMAGES } from '@/lib/images';
+import { ArrowRight } from 'lucide-react';
+import { RESULTS_PERCENT, SCHOOL, YEARS_OF_EXCELLENCE } from '@/lib/constants';
 import { useHydratedReducedMotion } from '@/lib/useHydratedReducedMotion';
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -30,18 +19,21 @@ const fadeUp = {
   }),
 };
 
-const cardIn = {
-  hidden: { opacity: 0, y: 32, scale: 0.96 },
-  visible: (i = 0) => ({
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { duration: 0.7, ease: EASE, delay: 0.08 * i },
-  }),
-};
+/** True from lg up, where the cards sit side by side and the stagger reads as one sequence */
+function useIsDesktop() {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+  return desktop;
+}
 
-/** Counts up from 0 to `to` the first time it comes on screen */
-function CountUp({ to, suffix = '', prefix = '' }: { to: number; suffix?: string; prefix?: string }) {
+/** Counts up from 0 the first time it comes on screen; reduced motion shows the final value */
+function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const reduceMotion = useHydratedReducedMotion();
@@ -50,132 +42,154 @@ function CountUp({ to, suffix = '', prefix = '' }: { to: number; suffix?: string
   useEffect(() => {
     if (!inView) return;
     if (reduceMotion) return setValue(to);
-    const controls = animate(0, to, { duration: 1.6, ease: EASE, onUpdate: (v) => setValue(Math.round(v)) });
+    const controls = animate(0, to, { duration: 1.4, ease: 'easeOut', onUpdate: (v) => setValue(Math.round(v)) });
     return () => controls.stop();
   }, [inView, reduceMotion, to]);
 
   return (
-    <span ref={ref} className="tabular-nums">
-      {prefix}
-      {value}
-      {suffix}
-    </span>
+    <>
+      <span className="sr-only">
+        {to}
+        {suffix}
+      </span>
+      <span ref={ref} aria-hidden="true" className="tabular-nums">
+        {value}
+        {suffix}
+      </span>
+    </>
   );
 }
 
-/** Shared bento tile: entrance, hover lift and a soft spotlight that follows the cursor */
-function Tile({
+/**
+ * Card shell: staggered fade-up on scroll (once). The entrance runs on the outer element so
+ * framer-motion's inline transform never overrides the CSS hover lift on the inner one.
+ * `frame` sizes the card, `className` styles it.
+ */
+function Card({
   index,
-  className = '',
-  spotlight = 'rgba(255,255,255,0.18)',
+  frame = '',
+  className,
   children,
 }: {
   index: number;
-  className?: string;
-  spotlight?: string;
+  frame?: string;
+  className: string;
   children: ReactNode;
 }) {
   const reduceMotion = useHydratedReducedMotion();
-  const onMove = (e: MouseEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty('--x', `${e.clientX - r.left}px`);
-    e.currentTarget.style.setProperty('--y', `${e.clientY - r.top}px`);
-  };
-
+  const desktop = useIsDesktop();
   return (
     <motion.div
-      variants={cardIn}
-      custom={index}
-      initial={reduceMotion ? false : 'hidden'}
-      whileInView="visible"
+      initial={reduceMotion ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.25 }}
-      onMouseMove={onMove}
-      className={`group relative isolate overflow-hidden rounded-3xl shadow-sm ring-1 ring-primary/5 transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-2xl hover:shadow-primary/15 motion-reduce:hover:translate-y-0 ${className}`}
+      // Stacked on mobile each card enters on its own, so only stagger the desktop grid
+      transition={{ duration: 0.6, ease: EASE, delay: desktop ? index * 0.08 : 0 }}
+      className={`h-full ${frame}`}
     >
-      {children}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{ background: `radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), ${spotlight}, transparent 70%)` }}
-      />
+      <div className={`group relative isolate h-full overflow-hidden rounded-3xl ${className}`}>{children}</div>
     </motion.div>
   );
 }
 
-function IconChip({ icon: Icon, tone = 'accent' }: { icon: LucideIcon; tone?: 'accent' | 'white' | 'glass' }) {
-  const tones = {
-    accent: 'bg-accent text-white shadow-lg shadow-accent/30',
-    white: 'bg-white text-accent',
-    glass: 'border border-white/30 bg-white/15 text-white backdrop-blur',
-  };
-  return (
-    <span
-      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${tones[tone]}`}
-    >
-      <Icon className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
-    </span>
-  );
-}
+const BOTTOM_FADE =
+  'linear-gradient(to top, rgba(15,27,53,0.85) 0%, rgba(15,27,53,0.45) 30%, rgba(15,27,53,0) 55%)';
+const BOTTOM_FADE_HOVER = 'linear-gradient(to top, rgba(15,27,53,0.25) 0%, rgba(15,27,53,0.15) 30%, rgba(15,27,53,0) 55%)';
 
-const Num = ({ n, light = false }: { n: number; light?: boolean }) => (
-  <span className={`font-heading text-xs font-bold tabular-nums tracking-widest ${light ? 'text-white/70' : 'text-accent-deep'}`}>
-    {String(n).padStart(2, '0')}
-  </span>
-);
-
-/** Photo tile: image zooms on hover, text sits on a dark fade */
-function PhotoTile({
+/** Photo card: image fills the card, navy fade from the bottom keeps the text readable */
+function PhotoCard({
   index,
-  n,
-  icon,
   title,
   description,
   photo,
   alt,
+  position = 'center',
   sizes,
-  className,
-  big = false,
+  frame = '',
 }: {
   index: number;
-  n: number;
-  icon: LucideIcon;
   title: string;
   description: string;
   photo: string;
   alt: string;
+  /** object-position, so faces stay in frame when the card crops the photo */
+  position?: string;
   sizes: string;
-  className: string;
-  big?: boolean;
+  /** extra sizing classes for the card */
+  frame?: string;
 }) {
   return (
-    <Tile index={index} className={`bg-primary ${className}`}>
+    <Card index={index} frame={`aspect-[4/3] sm:aspect-auto ${frame}`} className="bg-primary">
       <Image
         src={photo}
         alt={alt}
         fill
         sizes={sizes}
-        className="-z-10 object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-110"
+        style={{ objectPosition: position }}
+        className="-z-10 object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
       />
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-primary/95 via-primary/35 to-primary/5" />
-      <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
-        <div className="flex items-center justify-between">
-          <IconChip icon={icon} tone="glass" />
-          <Num n={n} light />
-        </div>
-        <div>
-          <h3
-            className={`font-heading font-black leading-tight tracking-tight text-white ${
-              big ? 'text-2xl lg:text-4xl' : 'text-xl lg:text-2xl'
-            }`}
-          >
-            {title}
-          </h3>
-          <p className={`mt-1.5 max-w-sm leading-relaxed text-white/80 ${big ? 'text-sm lg:text-base' : 'text-sm'}`}>
-            {description}
-          </p>
-        </div>
+      {/* Bottom-only fade: nothing over the top half, so faces keep their natural colour */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10" style={{ background: BOTTOM_FADE }} />
+      {/* Hover: the same bottom band gets a little deeper */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 opacity-0 transition-opacity duration-700 group-hover:opacity-100"
+        style={{ background: BOTTOM_FADE_HOVER }}
+      />
+      {/* Soft navy halo around the letters keeps them readable over bright patches without tinting
+          the photo (a little stronger on phones, where the whole 4:3 photo shows and the text block
+          is taller). 28px titles on phones keep "Experienced Faculty" on one line, inside the fade. */}
+      <div className="flex h-full flex-col justify-end p-6 [text-shadow:0_1px_3px_rgba(15,27,53,0.75),0_2px_24px_rgba(15,27,53,0.75)] sm:[text-shadow:0_1px_3px_rgba(15,27,53,0.6),0_2px_18px_rgba(15,27,53,0.5)] lg:p-7">
+        <h3 className="font-heading text-[28px] font-bold leading-tight tracking-tight text-white sm:text-[32px]">{title}</h3>
+        <p className="mt-1.5 max-w-lg text-base leading-relaxed text-white sm:text-white/85">{description}</p>
       </div>
-    </Tile>
+    </Card>
+  );
+}
+
+/**
+ * White card: text across the top, sketch bleeding off the bottom-right corner.
+ *
+ * The sketch is ~70% of the card width (capped at 280px for wide tablet cards), placed at
+ * right -8% / bottom -10%. Its drawing starts ~5% down the image, so the drawing's top sits at
+ * 1.1·H − 0.95·S (H = card height, S = sketch size). The spacer under the text reserves
+ * (gap + 0.95·S) / 1.1, measured in container units of the card's own width, which keeps the
+ * drawing below the text at every width — including on hover, when it rises ~9px.
+ */
+const SKETCH_SIZE = 'min(70cqw, 280px)';
+const SKETCH_GAP = '20px';
+
+function SketchCard({
+  index,
+  title,
+  description,
+  sketch,
+}: {
+  index: number;
+  title: string;
+  description: string;
+  sketch: string;
+}) {
+  return (
+    <Card
+      index={index}
+      frame="[container-type:inline-size]"
+      className="flex flex-col bg-white ring-1 ring-primary/5 transition-[transform,box-shadow] duration-500 ease-out hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+    >
+      <div className="relative z-10 p-6 pb-0">
+        <h3 className="font-heading text-2xl font-bold leading-tight tracking-tight text-primary">{title}</h3>
+        <p className="mt-2 max-w-[26ch] text-[15px] leading-relaxed text-slate-600">{description}</p>
+      </div>
+      {/* Reserves room for the sketch so it never reaches the text */}
+      <div aria-hidden="true" className="shrink-0" style={{ height: `calc((${SKETCH_GAP} + 0.95 * ${SKETCH_SIZE}) / 1.1)` }} />
+      <div
+        aria-hidden="true"
+        className="absolute bottom-[-10%] right-[-8%] aspect-square transition-transform duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100"
+        style={{ width: SKETCH_SIZE }}
+      >
+        <Image src={sketch} alt="" fill sizes="280px" className="object-contain mix-blend-multiply" />
+      </div>
+    </Card>
   );
 }
 
@@ -186,8 +200,6 @@ export default function WhyChooseUs() {
       className="relative bg-[#F8F9FB] py-16 lg:py-20"
       aria-label="Why choose Om Janahithaya School"
     >
-      <FactsMarquee className="mb-12 lg:mb-14" />
-
       <div className="mx-auto max-w-7xl px-5 lg:px-8">
         {/* Header: title left, intro + CTAs right */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
@@ -239,128 +251,102 @@ export default function WhyChooseUs() {
           </motion.div>
         </div>
 
-        {/* Bento grid — 4 columns x 3 rows on desktop */}
-        {/* TODO: Smart Classrooms and Holistic Development use stock photos — swap in real ones */}
-        <ul className="mt-10 grid auto-rows-[250px] sm:auto-rows-[200px] grid-flow-row-dense grid-cols-2 gap-4 lg:mt-12 lg:grid-cols-4 lg:grid-rows-[repeat(3,minmax(0,1fr))] lg:auto-rows-auto lg:h-[min(78vh,660px)] lg:min-h-[560px]">
-          {/* 01 — big photo */}
-          <li className="col-span-2 row-span-2">
-            <PhotoTile
+        {/* Bento grid: stacked on phones, 2 columns on tablets, 3 columns on small laptops
+            (keeps the small cards ~300px wide so text and sketches fit), 4 x 3 from 1280px.
+            Rows grow to fit the sketch cards, which need extra height to keep the drawing clear of the text. */}
+        <ul className="mt-10 grid grid-cols-1 gap-4 sm:auto-rows-[minmax(220px,auto)] sm:grid-cols-2 sm:grid-flow-row-dense lg:mt-12 lg:auto-rows-[minmax(210px,auto)] lg:grid-cols-3 xl:min-h-[min(78vh,660px)] xl:auto-rows-auto xl:grid-cols-4 xl:grid-rows-[repeat(3,minmax(auto,1fr))]">
+          {/* 1 — Experienced Faculty (big photo) */}
+          <li className="sm:col-span-2 sm:row-span-2">
+            <PhotoCard
               index={0}
-              n={1}
-              big
-              icon={Users}
               title="Experienced Faculty"
-              description="30+ dedicated teachers with years of classroom expertise"
-              photo="/images/teacher-students.png"
-              alt="Teacher guiding students through a lesson at Om Janahithaya School"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="h-full"
+              description={`${SCHOOL.teacherCount} dedicated teachers with years of classroom expertise`}
+              photo="/images/why/faculty.webp"
+              alt="Teacher reading with a group of smiling students around a classroom table"
+              position="center 35%"
+              sizes="(min-width: 640px) 50vw, 100vw"
             />
           </li>
 
-          {/* 02 — results stat (navy) */}
-          <li className="col-span-1">
-            <Tile index={1} className="h-full bg-primary" spotlight="rgba(249,115,22,0.25)">
-              <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
-                <div className="flex items-center justify-between">
-                  <IconChip icon={Trophy} />
-                  <Num n={2} light />
-                </div>
-                <div>
-                  <p className="font-heading whitespace-nowrap text-3xl font-black leading-none text-white sm:text-4xl lg:text-5xl">
-                    95–<CountUp to={98} suffix="%" />
-                  </p>
-                  <h3 className="mt-2 font-heading text-sm font-bold sm:text-base text-white">Outstanding Results</h3>
-                  <p className="text-xs text-white/70">SSLC board pass rate, year after year</p>
-                </div>
-              </div>
-            </Tile>
+          {/* 2 — Outstanding Results (navy) */}
+          <li>
+            <Card index={1} frame="min-h-[240px] sm:min-h-0" className="flex flex-col justify-end bg-primary p-6 pt-8">
+              {/* 84px so "100%" fits the ~244px text area of the narrowest card */}
+              <p className="font-heading text-[84px] font-black leading-none tracking-tight text-white">
+                <CountUp to={RESULTS_PERCENT} suffix="%" />
+              </p>
+              <h3 className="mt-3 text-sm font-bold uppercase tracking-widest text-accent">SSLC pass rate</h3>
+              <p className="mt-1 text-sm text-white/60">Year after year</p>
+            </Card>
           </li>
 
-          {/* 03 — affordable (orange) */}
-          <li className="col-span-1">
-            <Tile index={2} className="h-full bg-accent" spotlight="rgba(255,255,255,0.3)">
-              <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
-                <div className="flex items-center justify-between">
-                  <IconChip icon={GraduationCap} tone="white" />
-                  <Num n={3} light />
-                </div>
-                <div>
-                  <h3 className="font-heading text-lg font-black leading-tight text-white sm:text-xl lg:text-2xl">
-                    Affordable Education
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-white/85 sm:text-sm">
-                    Quality schooling accessible to every family in Bantwal
-                  </p>
-                </div>
-              </div>
-            </Tile>
+          {/* 3 — Affordable Education (white + sketch) */}
+          <li>
+            <SketchCard
+              index={2}
+              title="Affordable Education"
+              description="Quality schooling within reach of every family in Bantwal"
+              sketch="/images/why/affordable.webp"
+            />
           </li>
 
-          {/* 04 — smart classrooms (wide photo) */}
-          <li className="col-span-2">
-            <PhotoTile
+          {/* 4 — Smart Classrooms (wide photo) */}
+          <li className="sm:col-span-2">
+            <PhotoCard
               index={3}
-              n={4}
-              icon={Monitor}
               title="Smart Classrooms"
-              description="Technology-enabled learning environment for modern students"
-              photo={IMAGES.computerLab}
-              alt="Students learning in a computer lab"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="h-full"
+              description="Interactive digital boards that make lessons come alive"
+              photo="/images/why/smart-class.webp"
+              alt="Student pointing at shapes on an interactive smart board while classmates raise their hands"
+              position="center 30%"
+              sizes="(min-width: 640px) 50vw, 100vw"
             />
           </li>
 
-          {/* 05 — holistic (white) */}
-          <li className="col-span-1">
-            <Tile index={4} className="h-full bg-white" spotlight="rgba(249,115,22,0.12)">
-              <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
-                <div className="flex items-center justify-between">
-                  <IconChip icon={Palette} />
-                  <Num n={5} />
-                </div>
-                <div>
-                  <h3 className="font-heading text-lg font-black leading-tight text-primary sm:text-xl lg:text-2xl">
-                    Holistic Development
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                    Sports, arts, cultural events, and co-curricular activities
-                  </p>
-                </div>
-              </div>
-            </Tile>
+          {/* 5 — Holistic Development (white + sketch) */}
+          <li>
+            <SketchCard
+              index={4}
+              title="Holistic Development"
+              description="Sports, arts, culture and co-curricular activities"
+              sketch="/images/why/holistic.webp"
+            />
           </li>
 
-          {/* 06 — safe campus (wide photo) */}
-          <li className="col-span-2">
-            <PhotoTile
+          {/* 6 — Safe & Nurturing (wide photo) */}
+          <li className="sm:col-span-2">
+            <PhotoCard
               index={5}
-              n={6}
-              icon={Shield}
               title="Safe & Nurturing"
-              description="Safe campus with caring environment for every child"
-              photo="/images/results/campus-aerial-main-block.jpg"
-              alt="Aerial view of the enclosed Om Janahithaya campus and main block in Arala"
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="h-full"
+              description="A secure, caring campus where every child is known by name"
+              photo="/images/why/safe-campus.webp"
+              alt="Teacher walking two young students in through the school gate, with a guard watching over"
+              position="center 30%"
+              // At 1024–1279 its row is otherwise ~210px (3:1), which puts the children's faces behind the title
+              frame="lg:min-h-[280px] xl:min-h-0"
+              sizes="(min-width: 640px) 50vw, 100vw"
             />
           </li>
 
-          {/* Years of excellence (soft orange) */}
-          <li className="col-span-1">
-            <Tile index={6} className="h-full bg-accent/10" spotlight="rgba(249,115,22,0.18)">
-              <div className="flex h-full flex-col justify-between p-4 sm:p-5 lg:p-6">
-                <IconChip icon={Award} />
-                <div>
-                  <p className="font-heading text-3xl font-black leading-none text-accent sm:text-4xl lg:text-5xl">
-                    <CountUp to={25} suffix="+" />
-                  </p>
-                  <p className="mt-2 font-heading text-sm font-bold sm:text-base text-primary">Years of Excellence</p>
-                  <p className="text-xs text-slate-600">Trusted by families across Dakshina Kannada</p>
-                </div>
-              </div>
-            </Tile>
+          {/* 7 — Years of excellence (orange) */}
+          <li>
+            <Card index={6} frame="min-h-[240px] sm:min-h-0" className="flex flex-col justify-end bg-accent p-6 pt-8">
+              {/* Fine diagonal lines, fading in from the bottom-right corner */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -z-10"
+                style={{
+                  backgroundImage: 'repeating-linear-gradient(135deg, rgba(255,255,255,0.08) 0 1px, transparent 1px 14px)',
+                  maskImage: 'linear-gradient(to top left, #000 0%, transparent 70%)',
+                  WebkitMaskImage: 'linear-gradient(to top left, #000 0%, transparent 70%)',
+                }}
+              />
+              <p className="font-heading text-8xl font-black leading-none tracking-tight text-white">
+                <CountUp to={YEARS_OF_EXCELLENCE} suffix="+" />
+              </p>
+              <h3 className="mt-3 text-base font-bold text-white">Years of excellence</h3>
+              <p className="mt-0.5 text-sm text-white/80">Trusted across Dakshina Kannada</p>
+            </Card>
           </li>
         </ul>
       </div>

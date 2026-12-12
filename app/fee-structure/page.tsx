@@ -5,8 +5,7 @@ import SchemaOrg from '@/components/shared/SchemaOrg';
 import { pageMetadata } from '@/lib/metadata';
 import { breadcrumbSchema } from '@/lib/schema';
 import { SCHOOL } from '@/lib/constants';
-import { FEE_TABLE } from '@/lib/page-data';
-import { Wallet, CreditCard, Smartphone } from 'lucide-react';
+import { Wallet, CreditCard, Smartphone, Phone, MessageCircle } from 'lucide-react';
 
 export const metadata: Metadata = pageMetadata.feeStructure;
 
@@ -26,33 +25,28 @@ export default function FeeStructurePage() {
       />
 
       <div className="container-custom section-padding">
-        <div className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          Fees may vary. Contact school for the latest fee structure. Call {SCHOOL.phone}.
-        </div>
-
-        <div className="overflow-x-auto rounded-2xl border border-gray-200 shadow-sm">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-primary text-white">
-              <tr>
-                <th className="px-6 py-4 font-semibold">Class</th>
-                <th className="px-6 py-4 font-semibold">Term Fee</th>
-                <th className="px-6 py-4 font-semibold">Annual Fee</th>
-                <th className="px-6 py-4 font-semibold">Other Charges</th>
-                <th className="px-6 py-4 font-semibold">Total (Approx.)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {FEE_TABLE.map((fee, i) => (
-                <tr key={fee.class} className={i % 2 === 0 ? 'bg-white' : 'bg-surface'}>
-                  <td className="px-6 py-4 font-bold text-text-main">{fee.class}</td>
-                  <td className="px-6 py-4">{fee.termFee}</td>
-                  <td className="px-6 py-4">{fee.annualFee}</td>
-                  <td className="px-6 py-4">{fee.other}</td>
-                  <td className="px-6 py-4 font-semibold text-accent">{fee.total}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        {/* No fee table on the site: fees are shared directly by the school office */}
+        <div className="mx-auto max-w-3xl rounded-2xl bg-primary p-8 text-center text-white md:p-10">
+          <h2 className="font-heading text-2xl font-bold text-white md:text-3xl">Fee details from the school office</h2>
+          <p className="mx-auto mt-3 max-w-xl text-white/80">
+            Fees vary by class. Call or WhatsApp the school office for the fee structure for{' '}
+            {SCHOOL.admissionYear}, or visit us in Arala, Bantwal.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <a href={`tel:${SCHOOL.phone}`} className="btn-primary">
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              Call {SCHOOL.phone}
+            </a>
+            <a
+              href={`https://wa.me/${SCHOOL.whatsapp}?text=Hello,%20I%20would%20like%20to%20know%20the%20fee%20structure%20at%20Om%20Janahithaya%20School`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border-2 border-white px-8 py-3 font-semibold text-white transition hover:bg-white hover:text-primary"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              WhatsApp Us
+            </a>
+          </div>
         </div>
 
         <div className="mt-16 grid gap-8 md:grid-cols-2">
@@ -76,8 +70,7 @@ export default function FeeStructurePage() {
         </div>
 
         <p className="mt-12 text-center text-sm text-text-muted">
-          Disclaimer: The fee structure above is indicative for academic year 2025-26.
-          Transport, uniform, books, and examination fees are additional.
+          Transport, uniform, books, and examination fees are charged separately.
           Om Janahithaya English Medium School reserves the right to revise fees with prior notice.
         </p>
       </div>

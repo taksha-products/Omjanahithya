@@ -38,8 +38,8 @@ export const BLOG_POSTS: BlogPost[] = [
         answer: 'Consider board affiliation, pass rates, faculty, fees, infrastructure, safety, and distance from your home in Bantwal or Mangalore region.',
       },
       {
-        question: 'When is school admission in Bantwal for 2025-26?',
-        answer: 'Admissions typically open in May-June. Contact Om Janahithaya at ' + SCHOOL.phone + ' for current availability.',
+        question: 'When is school admission in Bantwal for 2027-28?',
+        answer: 'Admissions for 2027-28 at Om Janahithaya open on 1 January 2027. Call ' + SCHOOL.phone + ' for current availability.',
       },
     ],
     content: `
@@ -55,7 +55,7 @@ Bantwal town and surrounding villages like Arala have seen rising demand for qua
 
 **Board and curriculum:** Karnataka State Board schools offer recognized SSLC certification. English medium instruction from Nursery through Class 10 prepares students for higher education across India.
 
-**Academic track record:** Review SSLC pass rates, distinction percentages, and year-on-year consistency. Schools with 95-98% pass rates demonstrate sustained excellence.
+**Academic track record:** Review SSLC pass rates, distinction percentages, and year-on-year consistency. Schools that keep a high pass rate year after year demonstrate sustained excellence.
 
 **Faculty and infrastructure:** Experienced teachers, smart classrooms, science and computer labs, libraries, and playgrounds matter for complete development.
 
@@ -143,16 +143,16 @@ Compared to Mangalore city schools, Om Janahithaya offers competitive fees while
   },
   {
     slug: 'school-admission-bantwal-2025',
-    title: 'School Admission Process in Bantwal, Karnataka 2025-26',
+    title: 'School Admission Process in Bantwal, Karnataka 2027-28',
     excerpt:
-      'Step-by-step guide to school admission in Bantwal for 2025-26 — documents, eligibility, dates, and how to apply at Om Janahithaya.',
+      'Step-by-step guide to school admission in Bantwal for 2027-28 — documents, eligibility, dates, and how to apply at Om Janahithaya.',
     date: '2025-06-01',
     author: 'Admissions Office',
     image: IMAGES.graduation,
     category: 'Admissions',
     faqs: [
       {
-        question: 'How to apply school Bantwal 2025?',
+        question: 'How to apply school Bantwal 2027?',
         answer: 'Fill the online enquiry form on our admissions page or visit Om Janahithaya in Arala with required documents.',
       },
       {
@@ -161,9 +161,9 @@ Compared to Mangalore city schools, Om Janahithaya offers competitive fees while
       },
     ],
     content: `
-## School Admission Bantwal 2025-26 — Complete Guide
+## School Admission Bantwal 2027-28 — Complete Guide
 
-**School admission in Bantwal** for the 2025-26 academic year is now open at Om Janahithaya English Medium School. This guide explains how to apply, required documents, eligibility, and important dates.
+**School admission in Bantwal** for the 2027-28 academic year opens on 1 January 2027 at Om Janahithaya English Medium School. This guide explains how to apply, required documents, eligibility, and important dates.
 
 ### Step 1: Download or Fill Application Form
 
@@ -216,7 +216,7 @@ Receive admission confirmation, student ID, and welcome information for the new 
     faqs: [
       {
         question: 'Which school has the best SSLC results in Bantwal?',
-        answer: 'Om Janahithaya English Medium School consistently achieves 95-98% pass rates with strong distinction percentages.',
+        answer: 'Om Janahithaya English Medium School has achieved a 100% SSLC pass rate every year, with school toppers scoring up to 99.2%.',
       },
     ],
     content: `
@@ -228,9 +228,10 @@ Receive admission confirmation, student ID, and welcome information for the new 
 
 Om Janahithaya English Medium School has maintained:
 
-- **2024:** 98% pass rate, 45% distinction
-- **2023:** 97% pass rate, 42% distinction
-- Consistent improvement year over year
+- **SSLC 2026:** 100% pass rate · topper Neha D S, 96.64%
+- **SSLC 2025:** 100% pass rate · topper Dhrithi Melanta, 99.2%
+- **SSLC 2024:** 100% pass rate · topper Jnanashree D Arala, 96.48%
+- **SSLC 2023:** 100% pass rate · topper K Akshaya, 92%
 
 ### How We Prepare SSLC Students
 
@@ -238,7 +239,7 @@ Our Class 9 and 10 program includes regular assessments, remedial support, scien
 
 ### Top Performers and Achievements
 
-Our SSLC toppers regularly score 95% and above. Students have qualified for district and state-level competitions in science, sports, and cultural events.
+Every SSLC batch has passed in full, and our toppers have scored up to 99.2%. Students also take part in district and state-level competitions in science, sports, and cultural events.
 
 ### Choosing a School Based on Results
 
@@ -293,7 +294,7 @@ Our school in Arala is easily accessible from Bantwal town and surrounding villa
 
 ### Admission for Nursery, LKG, UKG
 
-Admissions for 2025-26 are open. Visit our [admissions page](/admissions) or call ${SCHOOL.phone} to schedule a campus visit.
+Admissions for 2027-28 open on 1 January 2027. Visit our [admissions page](/admissions) or call ${SCHOOL.phone} to schedule a campus visit.
 
 ### Building Foundations for SSLC Success
 

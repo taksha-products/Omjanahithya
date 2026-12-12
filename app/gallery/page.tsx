@@ -19,7 +19,7 @@ export default function GalleryPage() {
       <SchemaOrg schema={breadcrumbSchemaData} />
       <PageHero
         title="School Gallery"
-        subtitle="Annual Day, Sports Day, classrooms, and life at Om Janahithaya Bantwal"
+        subtitle="Annual Day celebrations and our hilltop campus in Arala, Bantwal"
         breadcrumbs={[{ label: 'Gallery' }]}
       />
       <GalleryPageClient />

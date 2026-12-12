@@ -3,12 +3,10 @@ import type { ReactNode } from 'react';
 import { SCHOOL } from '@/lib/constants';
 
 const FACTS: { label: string; value: string; ticker: ReactNode }[] = [
-  // TODO: needs confirming with the school
   { label: 'Established', value: SCHOOL.established, ticker: <>Est<span className="-ml-[0.04em]">.</span> {SCHOOL.established}</> },
   { label: 'Curriculum', value: SCHOOL.board, ticker: SCHOOL.board },
   { label: 'Classes', value: 'Nursery to Class 10', ticker: 'Nursery → Class 10' },
   { label: 'Medium of instruction', value: 'English', ticker: 'English medium' },
-  // TODO: needs confirming with the school
   { label: 'SSLC results', value: `${SCHOOL.passPct} pass rate`, ticker: `${SCHOOL.passPct} SSLC pass rate` },
 ];
 
@@ -76,7 +74,7 @@ export default function FactsMarquee({ className = '' }: { className?: string })
       >
         {FACTS.map((fact, i) => (
           <li key={fact.label} className="flex items-center gap-5">
-            {/* Wrapped so the flex gap doesn't split "Est. 1998" into pieces */}
+            {/* Wrapped so the flex gap doesn't split "Est. 2019" into pieces */}
             <span className="whitespace-nowrap">{fact.ticker}</span>
             <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full bg-slate-100">
               <Image

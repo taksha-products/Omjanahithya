@@ -3,15 +3,15 @@ import Image from 'next/image'
 import {
   ChevronRight, MapPin, Phone, Mail, Clock,
   Code2, Lock, BadgeCheck, Heart,
-  Facebook, Instagram, Twitter, Linkedin, Youtube,
+  Facebook, Instagram, Linkedin, Youtube,
 } from 'lucide-react'
+import { SCHOOL } from '@/lib/constants'
 
 const QUICK_LINKS = [
   { label: 'Home',          href: '/' },
   { label: 'About Us',      href: '/about' },
   { label: 'Academics',     href: '/academics' },
   { label: 'Admissions',    href: '/admissions' },
-  { label: 'Faculty',       href: '/faculty' },
   { label: 'Gallery',       href: '/gallery' },
   { label: 'Results',       href: '/results' },
   { label: 'Fees',          href: '/fee-structure' },
@@ -37,26 +37,36 @@ const CONTACT_ITEMS = [
   {
     icon: Phone,
     label: 'Call Us',
-    lines: ['+91-XXXXXXXXXX', '+91-XXXXXXXXXX'],
+    lines: [SCHOOL.phone, SCHOOL.phone2].filter(Boolean),
   },
   {
     icon: Mail,
     label: 'Email Us',
-    lines: ['info@omjanahithaya.com'],
+    lines: [SCHOOL.email],
   },
   {
     icon: Clock,
     label: 'School Hours',
-    lines: ['Monday – Friday', '8:30 AM – 4:30 PM'],
+    lines: [SCHOOL.hoursDays, SCHOOL.hoursTime],
   },
 ]
 
+/** X (formerly Twitter) logo — lucide only has the old bird */
+function XLogo({ className }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  )
+}
+
 const SOCIALS = [
-  { label: 'Facebook',  href: 'https://facebook.com',  hoverColor: 'hover:text-[#1877F2]', Icon: Facebook  },
-  { label: 'Instagram', href: 'https://instagram.com', hoverColor: 'hover:text-[#E1306C]', Icon: Instagram },
-  { label: 'X',         href: 'https://twitter.com',   hoverColor: 'hover:text-white',      Icon: Twitter   },
-  { label: 'LinkedIn',  href: 'https://linkedin.com',  hoverColor: 'hover:text-[#0A66C2]',  Icon: Linkedin  },
-  { label: 'YouTube',   href: 'https://youtube.com',   hoverColor: 'hover:text-[#FF0000]',  Icon: Youtube   },
+  { label: 'Facebook',  href: SCHOOL.socialFacebook,  hoverColor: 'hover:text-[#1877F2]', Icon: Facebook  },
+  { label: 'Instagram', href: SCHOOL.socialInstagram, hoverColor: 'hover:text-[#E1306C]', Icon: Instagram },
+  { label: 'X',         href: SCHOOL.socialTwitter,   hoverColor: 'hover:text-white',      Icon: XLogo     },
+  // No URL yet: shown as a plain icon until SCHOOL.socialLinkedIn is filled in
+  { label: 'LinkedIn',  href: SCHOOL.socialLinkedIn,  hoverColor: 'hover:text-[#0A66C2]',  Icon: Linkedin  },
+  { label: 'YouTube',   href: SCHOOL.socialYoutube,   hoverColor: 'hover:text-[#FF0000]',  Icon: Youtube   },
 ]
 
 // ── Column heading with orange underline ──────────────────────
@@ -110,7 +120,7 @@ export function Footer() {
             </Link>
 
             <p className="text-slate-400 text-sm leading-relaxed mb-5">
-              Shaping Bright Futures Since 1998. Quality English Medium Education from
+              {SCHOOL.tagline}. Quality English Medium Education from
               Nursery to 10th Standard, Arala, Bantwal.
             </p>
 
@@ -124,18 +134,24 @@ export function Footer() {
 
             {/* Social icons — flat, brand color on hover */}
             <div className="flex items-center gap-4">
-              {SOCIALS.map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className={`text-slate-500 ${s.hoverColor} transition-colors duration-200`}
-                >
-                  <s.Icon className="w-4 h-4" strokeWidth={1.75} />
-                </a>
-              ))}
+              {SOCIALS.map((s) =>
+                s.href ? (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Om Janahithaya on ${s.label}`}
+                    className={`text-slate-500 ${s.hoverColor} transition-colors duration-200`}
+                  >
+                    <s.Icon className="w-4 h-4" strokeWidth={1.75} />
+                  </a>
+                ) : (
+                  <span key={s.label} title={`${s.label} — coming soon`} aria-hidden="true" className="text-slate-600">
+                    <s.Icon className="w-4 h-4" strokeWidth={1.75} />
+                  </span>
+                )
+              )}
               {/* Google Maps icon — custom SVG, no Lucide equivalent */}
               <a
                 href="https://maps.app.goo.gl/7PjEBmuvyGiEkD6j8"
